@@ -1,0 +1,25 @@
+services:
+  app:
+    build:
+      context: .
+      target: runtime
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped
+
+  cypress:
+    image: cypress/included:15.20.1
+    depends_on:
+      - app
+    environment:
+      - CYPRESS_BASE_URL=http://app:3000
+    working_dir: /e2e
+    volumes:
+      - ./cypress:/e2e/cypress
+      - ./cypress.config.ts:/e2e/cypress.config.ts
+    entrypoint: cypress run
+    profiles:
+      - e2e
