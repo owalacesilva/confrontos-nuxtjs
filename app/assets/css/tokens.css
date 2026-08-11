@@ -1,0 +1,587 @@
+/**
+ * Tokens e ajustes do Confrontos sobre o Materialize.
+ *
+ * Carregado depois do materialize.min.css: o que está aqui vence o tema padrão.
+ * Cada modalidade tem uma cor de acento própria — é o que permite distinguir
+ * futebol, vôlei e basquete de relance no painel multiequipes.
+ */
+
+:root {
+  --cor-primaria: #0b3d91;
+  --cor-primaria-escura: #082c6b;
+  --cor-primaria-clara: #1e5bc6;
+  --cor-acento: #ff6f00;
+
+  --acento-futebol: #2e7d32;
+  --acento-volei: #0277bd;
+  --acento-basquete: #ef6c00;
+
+  --fundo: #f4f6fa;
+  --superficie: #ffffff;
+  --superficie-alt: #eef1f7;
+  --texto: #1a1f2b;
+  --texto-suave: #5b6472;
+  --borda: #dde3ec;
+
+  --ok: #2e7d32;
+  --erro: #c62828;
+  --aviso: #ef6c00;
+  --ao-vivo: #d32f2f;
+
+  --raio: 10px;
+  --raio-pequeno: 6px;
+  --sombra-1: 0 1px 2px rgba(16, 24, 40, 0.06), 0 2px 6px rgba(16, 24, 40, 0.08);
+  --sombra-2: 0 8px 24px rgba(16, 24, 40, 0.14);
+  --altura-navbar: 64px;
+}
+
+html,
+body {
+  background-color: var(--fundo);
+  color: var(--texto);
+  font-family: 'Roboto', -apple-system, 'Segoe UI', sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  font-weight: 500;
+  color: var(--texto);
+}
+
+a {
+  color: var(--cor-primaria-clara);
+}
+
+/* ── Acessibilidade ─────────────────────────────────────────────────────── */
+
+:focus-visible {
+  outline: 3px solid var(--cor-acento);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.pular-para-conteudo {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 1200;
+  padding: 12px 20px;
+  background: var(--superficie);
+  color: var(--cor-primaria);
+  font-weight: 500;
+}
+
+.pular-para-conteudo:focus {
+  left: 8px;
+  top: 8px;
+}
+
+.apenas-leitores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── Navegação ──────────────────────────────────────────────────────────── */
+
+nav.nav-confrontos {
+  background-color: var(--cor-primaria);
+  box-shadow: var(--sombra-1);
+  height: var(--altura-navbar);
+  line-height: var(--altura-navbar);
+}
+
+nav.nav-confrontos .brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+nav.nav-confrontos ul a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  font-weight: 500;
+}
+
+nav.nav-confrontos .nav-item.ativo {
+  background-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 -3px 0 var(--cor-acento);
+}
+
+nav.nav-confrontos .badge-pendencias {
+  background-color: var(--cor-acento);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  min-width: 20px;
+  height: 20px;
+  line-height: 20px;
+  text-align: center;
+  padding: 0 6px;
+  margin-left: 4px;
+}
+
+.sidenav .brasao-mini,
+nav.nav-confrontos .brasao-mini {
+  flex: 0 0 auto;
+}
+
+.sidenav li > a.ativo {
+  background-color: var(--superficie-alt);
+  color: var(--cor-primaria);
+  font-weight: 500;
+}
+
+/* Menus de conta e de equipe ativa. */
+.dropdown-content li > a,
+.dropdown-content li > span {
+  color: var(--texto);
+}
+
+.dropdown-content.menu-equipes {
+  min-width: 260px;
+}
+
+.dropdown-content .item-equipe {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  line-height: 1.2;
+}
+
+.dropdown-content .item-equipe .rotulo {
+  display: flex;
+  flex-direction: column;
+}
+
+.dropdown-content .item-equipe .rotulo small {
+  color: var(--texto-suave);
+}
+
+/* ── Conteúdo ───────────────────────────────────────────────────────────── */
+
+.conteudo {
+  padding: 24px 0 72px;
+  min-height: calc(100vh - var(--altura-navbar));
+}
+
+.cabecalho-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.cabecalho-pagina h1 {
+  font-size: 1.75rem;
+  margin: 0;
+}
+
+.cabecalho-pagina p {
+  margin: 4px 0 0;
+  color: var(--texto-suave);
+}
+
+.card {
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-1);
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.card.interativo:hover,
+.card.interativo:focus-within {
+  box-shadow: var(--sombra-2);
+  transform: translateY(-2px);
+}
+
+.card .card-content {
+  padding: 18px;
+}
+
+.painel {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 18px;
+}
+
+/* ── Botões ─────────────────────────────────────────────────────────────── */
+
+.btn,
+.btn-large,
+.btn-small {
+  background-color: var(--cor-primaria);
+  border-radius: var(--raio-pequeno);
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  text-transform: none;
+}
+
+.btn:hover,
+.btn-large:hover,
+.btn-small:hover {
+  background-color: var(--cor-primaria-escura);
+}
+
+.btn.acento,
+.btn-large.acento,
+.btn-floating.acento {
+  background-color: var(--cor-acento);
+}
+
+.btn.acento:hover {
+  background-color: #e56300;
+}
+
+.btn-flat {
+  text-transform: none;
+  font-weight: 500;
+  color: var(--cor-primaria);
+}
+
+.btn.desabilitado,
+.btn[disabled] {
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.btn-floating.btn-large.fab-fixo {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 900;
+}
+
+/* ── Identidade de equipe ───────────────────────────────────────────────── */
+
+.brasao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #fff;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: 0 0 auto;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  box-shadow: var(--sombra-1);
+}
+
+.brasao img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chip-modalidade {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.chip-modalidade .material-icons {
+  font-size: 16px;
+}
+
+.chip-modalidade.futebol {
+  background-color: var(--acento-futebol);
+}
+
+.chip-modalidade.volei {
+  background-color: var(--acento-volei);
+}
+
+.chip-modalidade.basquete {
+  background-color: var(--acento-basquete);
+}
+
+.faixa-modalidade {
+  height: 4px;
+  border-radius: var(--raio) var(--raio) 0 0;
+}
+
+.faixa-modalidade.futebol {
+  background-color: var(--acento-futebol);
+}
+
+.faixa-modalidade.volei {
+  background-color: var(--acento-volei);
+}
+
+.faixa-modalidade.basquete {
+  background-color: var(--acento-basquete);
+}
+
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-alt);
+  color: var(--texto-suave);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.etiqueta.ao-vivo {
+  background: rgba(211, 47, 47, 0.12);
+  color: var(--ao-vivo);
+}
+
+.etiqueta.ao-vivo::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ao-vivo);
+  animation: pulsar 1.4s ease-in-out infinite;
+}
+
+@keyframes pulsar {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .etiqueta.ao-vivo::before {
+    animation: none;
+  }
+  .card.interativo:hover {
+    transform: none;
+  }
+}
+
+/* ── Formulários ────────────────────────────────────────────────────────── */
+
+.input-field > label {
+  color: var(--texto-suave);
+}
+
+input:not([type]):focus:not([readonly]),
+input[type='text']:focus:not([readonly]),
+input[type='password']:focus:not([readonly]),
+input[type='number']:focus:not([readonly]),
+input[type='date']:focus:not([readonly]),
+input[type='datetime-local']:focus:not([readonly]),
+input[type='search']:focus:not([readonly]),
+textarea.materialize-textarea:focus:not([readonly]) {
+  border-bottom-color: var(--cor-primaria);
+  box-shadow: 0 1px 0 0 var(--cor-primaria);
+}
+
+input:not([type]):focus:not([readonly]) + label,
+input[type='text']:focus:not([readonly]) + label,
+input[type='password']:focus:not([readonly]) + label,
+textarea.materialize-textarea:focus:not([readonly]) + label {
+  color: var(--cor-primaria);
+}
+
+select.browser-default {
+  height: 42px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  padding: 0 10px;
+  background-color: var(--superficie);
+  color: var(--texto);
+}
+
+.campo-rotulo {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--texto-suave);
+  margin-bottom: 4px;
+}
+
+.erro-campo {
+  display: block;
+  color: var(--erro);
+  font-size: 0.82rem;
+  margin-top: 4px;
+}
+
+.lista-erros {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--erro);
+  font-size: 0.88rem;
+}
+
+.aviso-caixa {
+  border-left: 4px solid var(--cor-primaria);
+  background: var(--superficie-alt);
+  border-radius: var(--raio-pequeno);
+  padding: 12px 14px;
+  color: var(--texto);
+  font-size: 0.9rem;
+}
+
+.aviso-caixa.erro {
+  border-left-color: var(--erro);
+  background: rgba(198, 40, 40, 0.08);
+}
+
+.aviso-caixa.ok {
+  border-left-color: var(--ok);
+  background: rgba(46, 125, 50, 0.08);
+}
+
+/* ── Tabelas ────────────────────────────────────────────────────────────── */
+
+.tabela-rolagem {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+table.classificacao {
+  min-width: 640px;
+  background: var(--superficie);
+}
+
+table.classificacao thead th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--texto-suave);
+  white-space: nowrap;
+}
+
+table.classificacao td,
+table.classificacao th {
+  padding: 10px 8px;
+}
+
+table.classificacao tr.minha-equipe {
+  background-color: rgba(11, 61, 145, 0.08);
+  font-weight: 500;
+}
+
+/* ── Estados ────────────────────────────────────────────────────────────── */
+
+.estado-vazio {
+  text-align: center;
+  padding: 48px 20px;
+  background: var(--superficie);
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio);
+  color: var(--texto-suave);
+}
+
+.estado-vazio .material-icons {
+  font-size: 48px;
+  color: var(--cor-primaria-clara);
+  opacity: 0.5;
+}
+
+.esqueleto {
+  background: linear-gradient(90deg, var(--superficie-alt) 25%, #e3e8f1 37%, var(--superficie-alt) 63%);
+  background-size: 400% 100%;
+  animation: brilho 1.3s ease infinite;
+  border-radius: var(--raio-pequeno);
+}
+
+@keyframes brilho {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+.serie {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.serie span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.serie .V {
+  background: var(--ok);
+}
+
+.serie .E {
+  background: #757575;
+}
+
+.serie .D {
+  background: var(--erro);
+}
+
+.estrelas {
+  color: #f9a825;
+  letter-spacing: 2px;
+}
+
+/* ── Toast ──────────────────────────────────────────────────────────────── */
+
+.toast-confrontos {
+  border-radius: var(--raio-pequeno);
+  font-weight: 500;
+}
+
+.toast-confrontos.toast-ok {
+  background-color: #1b5e20;
+}
+
+.toast-confrontos.toast-erro {
+  background-color: #b71c1c;
+}
+
+/* ── Responsivo ─────────────────────────────────────────────────────────── */
+
+@media (max-width: 992px) {
+  nav.nav-confrontos ul a {
+    padding: 0 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .cabecalho-pagina h1 {
+    font-size: 1.4rem;
+  }
+
+  .conteudo {
+    padding: 16px 0 88px;
+  }
+
+  .card .card-content {
+    padding: 14px;
+  }
+}

@@ -8,6 +8,7 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
+    "typecheck": "nuxi typecheck",
     "test": "jest",
     "test:watch": "jest --watch",
     "cypress:open": "cypress open",
@@ -15,6 +16,9 @@
     "test:e2e": "cypress run"
   },
   "dependencies": {
+    "@fontsource/roboto": "^5.3.0",
+    "@materializecss/materialize": "^2.3.3",
+    "material-icons": "^1.13.14",
     "nuxt": "^4.5.2",
     "vue": "^3.5.41",
     "vue-router": "^5.2.0"
@@ -31,6 +35,7 @@
     "jest": "^30.4.2",
     "jest-environment-jsdom": "^30.4.1",
     "ts-jest": "^29.4.12",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.3.9"
   }
 }

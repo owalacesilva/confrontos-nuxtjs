@@ -1,22 +1,10 @@
 <script setup lang="ts">
-const title = 'Confrontos'
+/** A raiz não tem conteúdo próprio: o cartola autenticado começa no painel. */
+const { autenticado } = useAuth()
+
+await navigateTo(autenticado.value ? '/painel' : '/login', { replace: true })
 </script>
 
 <template>
-  <main class="welcome">
-    <h1>{{ title }}</h1>
-    <p>Welcome! The project is set up and ready to go.</p>
-  </main>
+  <div />
 </template>
-
-<style scoped>
-.welcome {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  text-align: center;
-  font-family: sans-serif;
-}
-</style>

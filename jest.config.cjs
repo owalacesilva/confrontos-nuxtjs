@@ -6,6 +6,8 @@ module.exports = {
     '^.+\\.[tj]s$': 'babel-jest'
   },
   moduleFileExtensions: ['vue', 'js', 'ts', 'json'],
+  // Expõe os auto-imports do Vue que os componentes esperam do Nuxt.
+  setupFiles: ['<rootDir>/test/setup.ts'],
   testMatch: ['<rootDir>/test/**/*.test.ts'],
   moduleNameMapper: {
     '^~/(.*)$': '<rootDir>/app/$1',
