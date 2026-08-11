@@ -1,0 +1,14 @@
+node_modules
+.nuxt
+.output
+.nitro
+.cache
+.data
+dist
+.git
+.idea
+cypress/videos
+cypress/screenshots
+.env
+.env.*
+!.env.example

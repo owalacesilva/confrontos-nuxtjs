@@ -1,0 +1,19 @@
+/** @type {import('jest').Config} */
+module.exports = {
+  testEnvironment: 'jsdom',
+  transform: {
+    '^.+\\.vue$': ['@vue/vue3-jest', { babelConfig: true }],
+    '^.+\\.[tj]s$': 'babel-jest'
+  },
+  moduleFileExtensions: ['vue', 'js', 'ts', 'json'],
+  testMatch: ['<rootDir>/test/**/*.test.ts'],
+  moduleNameMapper: {
+    '^~/(.*)$': '<rootDir>/app/$1',
+    '^@/(.*)$': '<rootDir>/app/$1'
+  },
+  globals: {
+    'vue-jest': {
+      tsConfig: 'tsconfig.json'
+    }
+  }
+}
