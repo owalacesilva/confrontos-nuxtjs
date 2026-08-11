@@ -1,64 +1,64 @@
-describe('Radar de oponentes', () => {
+describe('Opponent radar', () => {
   beforeEach(() => {
-    cy.entrar()
+    cy.signIn()
     cy.visit('/radar')
   })
 
-  it('lista equipes sem incluir a própria equipe em administração', () => {
-    cy.get('[data-cy=card-equipe]').should('have.length.greaterThan', 0)
-    cy.get('[data-cy=nome-equipe]').each((elemento) => {
-      expect(elemento.text().trim()).not.to.eq('Grêmio Vila Mariana')
+  it('lists teams without including the team being managed', () => {
+    cy.get('[data-cy=team-card]').should('have.length.greaterThan', 0)
+    cy.get('[data-cy=team-name]').each((element) => {
+      expect(element.text().trim()).not.to.eq('Grêmio Vila Mariana')
     })
   })
 
-  it('filtro de modalidade não deixa vazar outro esporte', () => {
-    cy.get('#filtro-modalidade').select('volei')
+  it('does not leak another sport through the sport filter', () => {
+    cy.get('#filter-sport').select('volleyball')
 
-    cy.get('[data-cy=card-equipe]').should('have.length.greaterThan', 0)
-    cy.get('[data-cy=card-equipe]').each((card) => {
-      expect(card.attr('data-modalidade')).to.eq('volei')
+    cy.get('[data-cy=team-card]').should('have.length.greaterThan', 0)
+    cy.get('[data-cy=team-card]').each((card) => {
+      expect(card.attr('data-sport')).to.eq('volleyball')
     })
   })
 
-  it('busca por nome ignora acento', () => {
-    cy.get('#filtro-busca').type('tatuape')
+  it('searches by name ignoring accents', () => {
+    cy.get('#filter-search').type('tatuape')
 
-    cy.get('[data-cy=card-equipe]').should('have.length', 1)
-    cy.get('[data-cy=nome-equipe]').should('contain.text', 'Tatuapé')
+    cy.get('[data-cy=team-card]').should('have.length', 1)
+    cy.get('[data-cy=team-name]').should('contain.text', 'Tatuapé')
   })
 
-  it('mantém os filtros na URL e os restaura ao recarregar', () => {
-    cy.get('#filtro-modalidade').select('basquete')
-    cy.get('#filtro-uf').select('RJ')
+  it('keeps the filters in the URL and restores them on reload', () => {
+    cy.get('#filter-sport').select('basketball')
+    cy.get('#filter-state').select('RJ')
 
-    cy.location('search').should('contain', 'modalidade=basquete')
-    cy.location('search').should('contain', 'uf=RJ')
+    cy.location('search').should('contain', 'sport=basketball')
+    cy.location('search').should('contain', 'state=RJ')
 
     cy.reload()
 
-    cy.get('#filtro-modalidade').should('have.value', 'basquete')
-    cy.get('#filtro-uf').should('have.value', 'RJ')
-    cy.get('[data-cy=card-equipe]').each((card) => {
-      expect(card.attr('data-modalidade')).to.eq('basquete')
+    cy.get('#filter-sport').should('have.value', 'basketball')
+    cy.get('#filter-state').should('have.value', 'RJ')
+    cy.get('[data-cy=team-card]').each((card) => {
+      expect(card.attr('data-sport')).to.eq('basketball')
     })
   })
 
-  it('combinação sem resultado mostra estado vazio com sugestão', () => {
-    cy.get('#filtro-modalidade').select('volei')
-    cy.get('#filtro-busca').type('bulldogs')
+  it('shows the empty state with a suggestion when nothing matches', () => {
+    cy.get('#filter-sport').select('volleyball')
+    cy.get('#filter-search').type('bulldogs')
 
-    cy.contains('Nenhuma equipe encontrada').should('be.visible')
-    cy.get('[data-cy=card-equipe]').should('not.exist')
+    cy.contains('No team found').should('be.visible')
+    cy.get('[data-cy=team-card]').should('not.exist')
   })
 
-  it('limpar filtros devolve a lista completa', () => {
-    cy.get('#filtro-modalidade').select('volei')
-    cy.get('[data-cy=card-equipe]').then((filtradas) => {
-      const quantidadeFiltrada = filtradas.length
+  it('brings the full list back when the filters are cleared', () => {
+    cy.get('#filter-sport').select('volleyball')
+    cy.get('[data-cy=team-card]').then((filtered) => {
+      const filteredCount = filtered.length
 
-      cy.contains('button', 'Limpar').click()
-      cy.location('search').should('not.contain', 'modalidade')
-      cy.get('[data-cy=card-equipe]').should('have.length.greaterThan', quantidadeFiltrada)
+      cy.contains('button', 'Clear').click()
+      cy.location('search').should('not.contain', 'sport')
+      cy.get('[data-cy=team-card]').should('have.length.greaterThan', filteredCount)
     })
   })
 })

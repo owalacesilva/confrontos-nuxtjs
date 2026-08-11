@@ -1,41 +1,41 @@
 /// <reference types="cypress" />
 
 /**
- * Comandos de apoio aos testes de ponta a ponta.
+ * Helper commands for the end-to-end tests.
  *
- * O estado do app vive no localStorage, e o Cypress limpa o storage entre
- * testes — cada teste começa das fixtures, sem precisar de seed manual.
+ * The app state lives in localStorage, and Cypress clears storage between
+ * tests — every test starts from the fixtures, with no manual seeding.
  */
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Cypress {
     interface Chainable {
-      /** Autentica pela interface e espera sair da tela de login. */
-      entrar(usuario?: string, senha?: string): Chainable<void>
-      /** Troca a equipe em administração pelo seletor da navbar. */
-      trocarEquipe(nome: string): Chainable<void>
-      /** Abre o menu da conta e sai. */
-      sair(): Chainable<void>
+      /** Signs in through the UI and waits until the login screen is left behind. */
+      signIn(username?: string, password?: string): Chainable<void>
+      /** Switches the team being managed through the navbar selector. */
+      switchTeam(name: string): Chainable<void>
+      /** Opens the account menu and signs out. */
+      signOut(): Chainable<void>
     }
   }
 }
 
-Cypress.Commands.add('entrar', (usuario = 'walace', senha = 'confrontos') => {
+Cypress.Commands.add('signIn', (username = 'walace', password = 'confrontos') => {
   cy.visit('/login')
-  cy.get('[data-cy=login-usuario]').clear().type(usuario)
-  cy.get('[data-cy=login-senha]').clear().type(senha)
-  cy.get('[data-cy=login-enviar]').click()
+  cy.get('[data-cy=login-username]').clear().type(username)
+  cy.get('[data-cy=login-password]').clear().type(password)
+  cy.get('[data-cy=login-submit]').click()
   cy.location('pathname').should('not.eq', '/login')
 })
 
-Cypress.Commands.add('trocarEquipe', (nome: string) => {
-  cy.get('[data-target=menu-equipes]').click()
-  cy.contains('#menu-equipes a', nome).click({ force: true })
+Cypress.Commands.add('switchTeam', (name: string) => {
+  cy.get('[data-target=teams-menu]').click()
+  cy.contains('#teams-menu a', name).click({ force: true })
 })
 
-Cypress.Commands.add('sair', () => {
-  cy.get('[data-target=menu-conta]').click()
-  cy.contains('#menu-conta a', 'Sair').click({ force: true })
+Cypress.Commands.add('signOut', () => {
+  cy.get('[data-target=account-menu]').click()
+  cy.contains('#account-menu a', 'Sign out').click({ force: true })
   cy.location('pathname').should('eq', '/login')
 })
 

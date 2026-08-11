@@ -1,127 +1,127 @@
-import { FILTRO_VAZIO, filtrarEquipes, filtroAtivo, filtroParaQuery, queryParaFiltro } from '~/utils/radar'
-import type { Equipe, Modalidade } from '~/types'
+import { EMPTY_FILTER, filterTeams, filterToQuery, hasActiveFilter, queryToFilter } from '~/utils/radar'
+import type { Sport, Team } from '~/types'
 
-function equipe(id: string, nome: string, modalidade: Modalidade, extras: Partial<Equipe> = {}): Equipe {
+function team(id: string, name: string, sport: Sport, extras: Partial<Team> = {}): Team {
   return {
     id,
-    nome,
-    brasaoUrl: null,
-    cores: { primaria: '#000000', secundaria: '#ffffff' },
-    fundacao: '2020-01-01',
-    cartolaId: 'c-01',
-    modalidade,
-    sexo: 'masculino',
-    categoria: 'adulto',
-    estilo: 'competitivo',
-    regiao: { bairro: 'Vila Mariana', cidade: 'São Paulo', uf: 'SP' },
-    localId: null,
+    name,
+    crestUrl: null,
+    colors: { primary: '#000000', secondary: '#ffffff' },
+    foundedOn: '2020-01-01',
+    managerId: 'm-01',
+    sport,
+    gender: 'male',
+    category: 'adult',
+    style: 'competitive',
+    region: { neighborhood: 'Vila Mariana', city: 'São Paulo', state: 'SP' },
+    venueId: null,
     ...extras,
   }
 }
 
-const equipes: Equipe[] = [
-  equipe('1', 'Grêmio Vila Mariana', 'futebol'),
-  equipe('2', 'Atlético Pinheiros', 'futebol', {
-    regiao: { bairro: 'Pinheiros', cidade: 'São Paulo', uf: 'SP' },
-    estilo: 'recreativo',
+const teams: Team[] = [
+  team('1', 'Grêmio Vila Mariana', 'soccer'),
+  team('2', 'Atlético Pinheiros', 'soccer', {
+    region: { neighborhood: 'Pinheiros', city: 'São Paulo', state: 'SP' },
+    style: 'recreational',
   }),
-  equipe('3', 'Copacabana Vôlei', 'volei', {
-    regiao: { bairro: 'Copacabana', cidade: 'Rio de Janeiro', uf: 'RJ' },
-    sexo: 'feminino',
-    categoria: 'sub-20',
+  team('3', 'Copacabana Volleyball', 'volleyball', {
+    region: { neighborhood: 'Copacabana', city: 'Rio de Janeiro', state: 'RJ' },
+    gender: 'female',
+    category: 'u20',
   }),
-  equipe('4', 'Tijuca Ballers', 'basquete', {
-    regiao: { bairro: 'Tijuca', cidade: 'Rio de Janeiro', uf: 'RJ' },
+  team('4', 'Tijuca Ballers', 'basketball', {
+    region: { neighborhood: 'Tijuca', city: 'Rio de Janeiro', state: 'RJ' },
   }),
 ]
 
-describe('filtrarEquipes', () => {
-  it('sem filtro devolve tudo', () => {
-    expect(filtrarEquipes(equipes, {})).toHaveLength(4)
-    expect(filtrarEquipes(equipes, FILTRO_VAZIO)).toHaveLength(4)
+describe('filterTeams', () => {
+  it('returns everything with no filter', () => {
+    expect(filterTeams(teams, {})).toHaveLength(4)
+    expect(filterTeams(teams, EMPTY_FILTER)).toHaveLength(4)
   })
 
-  it('filtro de modalidade nunca vaza outro esporte', () => {
-    const volei = filtrarEquipes(equipes, { modalidade: 'volei' })
+  it('never leaks another sport through the sport filter', () => {
+    const volleyball = filterTeams(teams, { sport: 'volleyball' })
 
-    expect(volei).toHaveLength(1)
-    expect(volei.every((e) => e.modalidade === 'volei')).toBe(true)
+    expect(volleyball).toHaveLength(1)
+    expect(volleyball.every((entry) => entry.sport === 'volleyball')).toBe(true)
   })
 
-  it('busca por nome ignora acento, caixa e aceita parcial', () => {
-    expect(filtrarEquipes(equipes, { busca: 'gremio' }).map((e) => e.id)).toEqual(['1'])
-    expect(filtrarEquipes(equipes, { busca: 'GRÊMIO' }).map((e) => e.id)).toEqual(['1'])
-    expect(filtrarEquipes(equipes, { busca: 'volei' }).map((e) => e.id)).toEqual(['3'])
-    expect(filtrarEquipes(equipes, { busca: 'ball' }).map((e) => e.id)).toEqual(['4'])
+  it('searches by name ignoring accents and case, and accepts partials', () => {
+    expect(filterTeams(teams, { search: 'gremio' }).map((entry) => entry.id)).toEqual(['1'])
+    expect(filterTeams(teams, { search: 'GRÊMIO' }).map((entry) => entry.id)).toEqual(['1'])
+    expect(filterTeams(teams, { search: 'volleyball' }).map((entry) => entry.id)).toEqual(['3'])
+    expect(filterTeams(teams, { search: 'ball' }).map((entry) => entry.id)).toEqual(['3', '4'])
   })
 
-  it('busca vazia ou só espaços não filtra', () => {
-    expect(filtrarEquipes(equipes, { busca: '   ' })).toHaveLength(4)
+  it('does not filter on an empty or whitespace-only search', () => {
+    expect(filterTeams(teams, { search: '   ' })).toHaveLength(4)
   })
 
-  it('combina critérios em AND', () => {
-    expect(filtrarEquipes(equipes, { uf: 'RJ', modalidade: 'basquete' }).map((e) => e.id)).toEqual(['4'])
-    expect(filtrarEquipes(equipes, { uf: 'RJ', modalidade: 'futebol' })).toHaveLength(0)
+  it('combines criteria with AND', () => {
+    expect(filterTeams(teams, { state: 'RJ', sport: 'basketball' }).map((e) => e.id)).toEqual(['4'])
+    expect(filterTeams(teams, { state: 'RJ', sport: 'soccer' })).toHaveLength(0)
   })
 
-  it('filtra por cidade, bairro, estilo, categoria e sexo', () => {
-    expect(filtrarEquipes(equipes, { cidade: 'rio' })).toHaveLength(2)
-    expect(filtrarEquipes(equipes, { bairro: 'pinheiros' }).map((e) => e.id)).toEqual(['2'])
-    expect(filtrarEquipes(equipes, { estilo: 'recreativo' }).map((e) => e.id)).toEqual(['2'])
-    expect(filtrarEquipes(equipes, { categoria: 'sub-20' }).map((e) => e.id)).toEqual(['3'])
-    expect(filtrarEquipes(equipes, { sexo: 'feminino' }).map((e) => e.id)).toEqual(['3'])
-  })
-})
-
-describe('filtroAtivo', () => {
-  it('reconhece filtro limpo e filtro preenchido', () => {
-    expect(filtroAtivo(FILTRO_VAZIO)).toBe(false)
-    expect(filtroAtivo({ ...FILTRO_VAZIO, busca: 'x' })).toBe(true)
-    expect(filtroAtivo({ ...FILTRO_VAZIO, raioKm: 15 })).toBe(true)
-    expect(filtroAtivo({ ...FILTRO_VAZIO, raioKm: 0 })).toBe(false)
+  it('filters by city, neighborhood, style, category and division', () => {
+    expect(filterTeams(teams, { city: 'rio' })).toHaveLength(2)
+    expect(filterTeams(teams, { neighborhood: 'pinheiros' }).map((e) => e.id)).toEqual(['2'])
+    expect(filterTeams(teams, { style: 'recreational' }).map((e) => e.id)).toEqual(['2'])
+    expect(filterTeams(teams, { category: 'u20' }).map((e) => e.id)).toEqual(['3'])
+    expect(filterTeams(teams, { gender: 'female' }).map((e) => e.id)).toEqual(['3'])
   })
 })
 
-describe('serialização na query string', () => {
-  it('omite campos vazios', () => {
-    expect(filtroParaQuery(FILTRO_VAZIO)).toEqual({})
-    expect(filtroParaQuery({ ...FILTRO_VAZIO, modalidade: 'volei', raioKm: 5 })).toEqual({
-      modalidade: 'volei',
-      raioKm: '5',
+describe('hasActiveFilter', () => {
+  it('tells a cleared filter from a filled one', () => {
+    expect(hasActiveFilter(EMPTY_FILTER)).toBe(false)
+    expect(hasActiveFilter({ ...EMPTY_FILTER, search: 'x' })).toBe(true)
+    expect(hasActiveFilter({ ...EMPTY_FILTER, radiusKm: 15 })).toBe(true)
+    expect(hasActiveFilter({ ...EMPTY_FILTER, radiusKm: 0 })).toBe(false)
+  })
+})
+
+describe('query string serialization', () => {
+  it('leaves empty fields out', () => {
+    expect(filterToQuery(EMPTY_FILTER)).toEqual({})
+    expect(filterToQuery({ ...EMPTY_FILTER, sport: 'volleyball', radiusKm: 5 })).toEqual({
+      sport: 'volleyball',
+      radiusKm: '5',
     })
   })
 
-  it('faz ida e volta preservando o filtro', () => {
-    const filtro = {
-      ...FILTRO_VAZIO,
-      modalidade: 'basquete' as const,
-      busca: 'ballers',
-      cidade: 'Rio de Janeiro',
-      uf: 'RJ',
-      estilo: 'competitivo' as const,
-      raioKm: 15,
+  it('round-trips the filter', () => {
+    const filter = {
+      ...EMPTY_FILTER,
+      sport: 'basketball' as const,
+      search: 'ballers',
+      city: 'Rio de Janeiro',
+      state: 'RJ',
+      style: 'competitive' as const,
+      radiusKm: 15,
     }
 
-    expect(queryParaFiltro(filtroParaQuery(filtro))).toEqual(filtro)
+    expect(queryToFilter(filterToQuery(filter))).toEqual(filter)
   })
 
-  it('descarta valores inválidos vindos da URL', () => {
-    const filtro = queryParaFiltro({
-      modalidade: 'xadrez',
-      estilo: 'nada',
-      categoria: 'sub-99',
-      sexo: 'outro',
-      raioKm: 'muito',
+  it('drops invalid values coming from the URL', () => {
+    const filter = queryToFilter({
+      sport: 'chess',
+      style: 'nothing',
+      category: 'u99',
+      gender: 'other',
+      radiusKm: 'lots',
     })
 
-    expect(filtro.modalidade).toBe('')
-    expect(filtro.estilo).toBe('')
-    expect(filtro.categoria).toBe('')
-    expect(filtro.sexo).toBe('')
-    expect(filtro.raioKm).toBe(0)
+    expect(filter.sport).toBe('')
+    expect(filter.style).toBe('')
+    expect(filter.category).toBe('')
+    expect(filter.gender).toBe('')
+    expect(filter.radiusKm).toBe(0)
   })
 
-  it('aceita array na query (repetição de parâmetro)', () => {
-    expect(queryParaFiltro({ busca: ['gremio', 'outro'] }).busca).toBe('gremio')
+  it('accepts an array in the query (repeated parameter)', () => {
+    expect(queryToFilter({ search: ['gremio', 'other'] }).search).toBe('gremio')
   })
 })

@@ -1,287 +1,293 @@
 /**
- * As fixtures são o "banco" da aplicação: se elas forem inconsistentes, as
- * telas mentem. Este teste trava a integridade referencial e as regras de
- * placar de cada modalidade.
+ * The fixtures are the application's "database": if they are inconsistent, the
+ * screens lie. This suite locks down referential integrity and the score rules
+ * of each sport.
  */
 import {
-  ATLETAS,
-  ATLETAS_LIVRES,
-  AVALIACOES,
-  CARTOLAS,
-  COMPETICOES,
-  CONFRONTOS,
-  DESAFIOS,
-  EQUIPES,
-  LOCAIS,
-  placarSimulado,
+  ATHLETES,
+  CHALLENGES,
+  COMPETITIONS,
+  FREE_AGENTS,
+  MANAGERS,
+  MATCHES,
+  REVIEWS,
+  TEAMS,
+  VENUES,
+  simulatedScore,
 } from '~/data/fixtures'
-import { regrasDe } from '~/data/regras'
-import { bancoInicial } from '~/data/db'
+import { rulesFor } from '~/data/rules'
+import { initialDatabase } from '~/data/db'
 
-function idsUnicos(itens: { id: string }[]): boolean {
-  return new Set(itens.map((i) => i.id)).size === itens.length
+function uniqueIds(items: { id: string }[]): boolean {
+  return new Set(items.map((item) => item.id)).size === items.length
 }
 
-describe('integridade das coleções', () => {
-  it('não repete id em nenhuma coleção', () => {
-    expect(idsUnicos(CARTOLAS)).toBe(true)
-    expect(idsUnicos(EQUIPES)).toBe(true)
-    expect(idsUnicos(LOCAIS)).toBe(true)
-    expect(idsUnicos(CONFRONTOS)).toBe(true)
-    expect(idsUnicos(DESAFIOS)).toBe(true)
-    expect(idsUnicos(AVALIACOES)).toBe(true)
-    expect(idsUnicos([...ATLETAS, ...ATLETAS_LIVRES])).toBe(true)
+describe('collection integrity', () => {
+  it('repeats no id in any collection', () => {
+    expect(uniqueIds(MANAGERS)).toBe(true)
+    expect(uniqueIds(TEAMS)).toBe(true)
+    expect(uniqueIds(VENUES)).toBe(true)
+    expect(uniqueIds(MATCHES)).toBe(true)
+    expect(uniqueIds(CHALLENGES)).toBe(true)
+    expect(uniqueIds(REVIEWS)).toBe(true)
+    expect(uniqueIds([...ATHLETES, ...FREE_AGENTS])).toBe(true)
   })
 
-  it('cobre as três modalidades e ao menos três cidades', () => {
-    expect(new Set(EQUIPES.map((e) => e.modalidade))).toEqual(
-      new Set(['futebol', 'volei', 'basquete']),
+  it('covers the three sports and at least three cities', () => {
+    expect(new Set(TEAMS.map((team) => team.sport))).toEqual(
+      new Set(['soccer', 'volleyball', 'basketball']),
     )
-    expect(new Set(EQUIPES.map((e) => e.regiao.cidade)).size).toBeGreaterThanOrEqual(3)
-    expect(EQUIPES.length).toBeGreaterThanOrEqual(12)
+    expect(new Set(TEAMS.map((team) => team.region.city)).size).toBeGreaterThanOrEqual(3)
+    expect(TEAMS.length).toBeGreaterThanOrEqual(12)
   })
 
-  it('tem um cartola multiequipes com times em modalidades diferentes', () => {
-    const doWalace = EQUIPES.filter((e) => e.cartolaId === 'c-01')
+  it('has a multi-team manager with clubs in different sports', () => {
+    const walaceTeams = TEAMS.filter((team) => team.managerId === 'm-01')
 
-    expect(doWalace.length).toBeGreaterThanOrEqual(3)
-    expect(new Set(doWalace.map((e) => e.modalidade)).size).toBe(3)
+    expect(walaceTeams.length).toBeGreaterThanOrEqual(3)
+    expect(new Set(walaceTeams.map((team) => team.sport)).size).toBe(3)
   })
 
-  it('tem um cartola sem nenhuma equipe, para o estado vazio do painel', () => {
-    const semEquipes = CARTOLAS.filter((c) => !EQUIPES.some((e) => e.cartolaId === c.id))
+  it('has a manager with no team at all, for the empty dashboard state', () => {
+    const withoutTeams = MANAGERS.filter(
+      (manager) => !TEAMS.some((team) => team.managerId === manager.id),
+    )
 
-    expect(semEquipes.length).toBeGreaterThanOrEqual(1)
+    expect(withoutTeams.length).toBeGreaterThanOrEqual(1)
   })
 
-  it('tem equipe sem coordenadas, para o caminho sem geolocalização', () => {
-    expect(EQUIPES.some((e) => e.regiao.lat === undefined)).toBe(true)
+  it('has a team without coordinates, for the no-geolocation path', () => {
+    expect(TEAMS.some((team) => team.region.lat === undefined)).toBe(true)
   })
 
-  it('equipes apontam para cartola e local existentes', () => {
-    const cartolas = new Set(CARTOLAS.map((c) => c.id))
-    const locais = new Set(LOCAIS.map((l) => l.id))
+  it('points teams at existing managers and venues', () => {
+    const managers = new Set(MANAGERS.map((manager) => manager.id))
+    const venues = new Set(VENUES.map((venue) => venue.id))
 
-    for (const equipe of EQUIPES) {
-      expect(cartolas.has(equipe.cartolaId)).toBe(true)
-      if (equipe.localId !== null) expect(locais.has(equipe.localId)).toBe(true)
+    for (const team of TEAMS) {
+      expect(managers.has(team.managerId)).toBe(true)
+      if (team.venueId !== null) expect(venues.has(team.venueId)).toBe(true)
     }
   })
 })
 
-describe('elencos', () => {
-  const porId = new Map(EQUIPES.map((e) => [e.id, e]))
+describe('rosters', () => {
+  const byId = new Map(TEAMS.map((team) => [team.id, team]))
 
-  it('todo atleta pertence a uma equipe existente ou está livre', () => {
-    for (const atleta of [...ATLETAS, ...ATLETAS_LIVRES]) {
-      if (atleta.equipeId !== null) expect(porId.has(atleta.equipeId)).toBe(true)
+  it('assigns every athlete to an existing team or leaves them a free agent', () => {
+    for (const athlete of [...ATHLETES, ...FREE_AGENTS]) {
+      if (athlete.teamId !== null) expect(byId.has(athlete.teamId)).toBe(true)
     }
   })
 
-  it('respeita as posições e o limite de elenco da modalidade', () => {
-    for (const equipe of EQUIPES) {
-      const elenco = ATLETAS.filter((a) => a.equipeId === equipe.id)
-      const regras = regrasDe(equipe.modalidade)
+  it('respects the positions and roster limits of each sport', () => {
+    for (const team of TEAMS) {
+      const roster = ATHLETES.filter((athlete) => athlete.teamId === team.id)
+      const rules = rulesFor(team.sport)
 
-      expect(elenco.length).toBeGreaterThanOrEqual(regras.elenco.min)
-      expect(elenco.length).toBeLessThanOrEqual(regras.elenco.max)
-      for (const atleta of elenco) {
-        expect(regras.posicoes).toContain(atleta.posicao)
+      expect(roster.length).toBeGreaterThanOrEqual(rules.roster.min)
+      expect(roster.length).toBeLessThanOrEqual(rules.roster.max)
+      for (const athlete of roster) {
+        expect(rules.positions).toContain(athlete.position)
       }
     }
   })
 
-  it('não repete número dentro do mesmo elenco', () => {
-    for (const equipe of EQUIPES) {
-      const numeros = ATLETAS.filter((a) => a.equipeId === equipe.id).map((a) => a.numero)
-
-      expect(new Set(numeros).size).toBe(numeros.length)
-    }
-  })
-
-  it('mantém agentes livres para cada modalidade', () => {
-    for (const modalidade of ['futebol', 'volei', 'basquete'] as const) {
-      const posicoes = new Set(regrasDe(modalidade).posicoes)
-      expect(ATLETAS_LIVRES.some((a) => posicoes.has(a.posicao))).toBe(true)
-    }
-  })
-})
-
-describe('confrontos', () => {
-  const porId = new Map(EQUIPES.map((e) => [e.id, e]))
-
-  it('nunca coloca uma equipe contra si mesma e sempre entre equipes existentes', () => {
-    for (const confronto of CONFRONTOS) {
-      expect(confronto.mandanteId).not.toBe(confronto.visitanteId)
-      expect(porId.has(confronto.mandanteId)).toBe(true)
-      expect(porId.has(confronto.visitanteId)).toBe(true)
-    }
-  })
-
-  it('só cruza equipes da mesma modalidade do confronto', () => {
-    for (const confronto of CONFRONTOS) {
-      expect(porId.get(confronto.mandanteId)!.modalidade).toBe(confronto.modalidade)
-      expect(porId.get(confronto.visitanteId)!.modalidade).toBe(confronto.modalidade)
-    }
-  })
-
-  it('agendado não tem placar; encerrado sempre tem', () => {
-    for (const confronto of CONFRONTOS) {
-      if (confronto.status === 'agendado') expect(confronto.placar).toBeNull()
-      if (confronto.status === 'encerrado') expect(confronto.placar).not.toBeNull()
-    }
-  })
-
-  it('vôlei e basquete não têm placar empatado; vôlei sempre fecha em 3 sets', () => {
-    for (const confronto of CONFRONTOS) {
-      if (confronto.status !== 'encerrado' || !confronto.placar) continue
-      const { mandante, visitante } = confronto.placar
-
-      if (confronto.modalidade === 'volei') {
-        expect(mandante).not.toBe(visitante)
-        expect(Math.max(mandante, visitante)).toBe(3)
-        expect(Math.min(mandante, visitante)).toBeLessThanOrEqual(2)
-      }
-      if (confronto.modalidade === 'basquete') {
-        expect(mandante).not.toBe(visitante)
-      }
-    }
-  })
-
-  it('todo confronto oficial referencia uma competição existente', () => {
-    const competicoes = new Set(COMPETICOES.map((c) => c.id))
-
-    for (const confronto of CONFRONTOS) {
-      if (confronto.tipo === 'oficial') {
-        expect(competicoes.has(confronto.competicaoId!)).toBe(true)
-        expect(confronto.rodada).toBeGreaterThanOrEqual(1)
-      } else {
-        expect(confronto.competicaoId).toBeNull()
-        expect(confronto.rodada).toBeNull()
-      }
-    }
-  })
-
-  it('tem jogo ao vivo para a tela de rodada exercitar tempo real', () => {
-    expect(CONFRONTOS.some((c) => c.status === 'ao_vivo')).toBe(true)
-  })
-})
-
-describe('competições', () => {
-  it('monta turno e returno completo, com uma partida por equipe em cada rodada', () => {
-    for (const competicao of COMPETICOES) {
-      const n = competicao.equipeIds.length
-      expect(competicao.totalRodadas).toBe(2 * (n - 1))
-      expect(competicao.rodadaAtual).toBeLessThanOrEqual(competicao.totalRodadas)
-
-      for (let rodada = 1; rodada <= competicao.totalRodadas; rodada++) {
-        const jogos = CONFRONTOS.filter(
-          (c) => c.competicaoId === competicao.id && c.rodada === rodada,
-        )
-        expect(jogos).toHaveLength(n / 2)
-
-        const envolvidas = jogos.flatMap((j) => [j.mandanteId, j.visitanteId])
-        expect(new Set(envolvidas).size).toBe(n)
-      }
-    }
-  })
-
-  it('faz cada par se enfrentar duas vezes, com mando invertido', () => {
-    for (const competicao of COMPETICOES) {
-      const jogos = CONFRONTOS.filter((c) => c.competicaoId === competicao.id)
-      const contagem: Map<string, string[]> = new Map()
-
-      for (const jogo of jogos) {
-        const chave = [jogo.mandanteId, jogo.visitanteId].sort().join('|')
-        contagem.set(chave, [...(contagem.get(chave) ?? []), jogo.mandanteId])
-      }
-
-      for (const [, mandantes] of contagem) {
-        expect(mandantes).toHaveLength(2)
-        expect(new Set(mandantes).size).toBe(2)
-      }
-    }
-  })
-
-  it('encerra as rodadas anteriores à atual', () => {
-    for (const competicao of COMPETICOES) {
-      const anteriores = CONFRONTOS.filter(
-        (c) => c.competicaoId === competicao.id && (c.rodada ?? 0) < competicao.rodadaAtual,
+  it('repeats no number within the same roster', () => {
+    for (const team of TEAMS) {
+      const numbers = ATHLETES.filter((athlete) => athlete.teamId === team.id).map(
+        (athlete) => athlete.number,
       )
 
-      expect(anteriores.every((c) => c.status === 'encerrado')).toBe(true)
+      expect(new Set(numbers).size).toBe(numbers.length)
+    }
+  })
+
+  it('keeps free agents available for every sport', () => {
+    for (const sport of ['soccer', 'volleyball', 'basketball'] as const) {
+      const positions = new Set(rulesFor(sport).positions)
+      expect(FREE_AGENTS.some((athlete) => positions.has(athlete.position))).toBe(true)
     }
   })
 })
 
-describe('desafios e avaliações', () => {
-  const porId = new Map(EQUIPES.map((e) => [e.id, e]))
-  const confrontoPorId = new Map(CONFRONTOS.map((c) => [c.id, c]))
+describe('matches', () => {
+  const byId = new Map(TEAMS.map((team) => [team.id, team]))
 
-  it('desafios referenciam equipes existentes da mesma modalidade', () => {
-    for (const desafio of DESAFIOS) {
-      const desafiante = porId.get(desafio.desafianteId)
-      const desafiado = porId.get(desafio.desafiadoId)
-
-      expect(desafiante).toBeDefined()
-      expect(desafiado).toBeDefined()
-      expect(desafiante!.modalidade).toBe(desafiado!.modalidade)
+  it('never puts a team against itself and always uses existing teams', () => {
+    for (const match of MATCHES) {
+      expect(match.homeId).not.toBe(match.awayId)
+      expect(byId.has(match.homeId)).toBe(true)
+      expect(byId.has(match.awayId)).toBe(true)
     }
   })
 
-  it('desafio aceito aponta para um amistoso existente', () => {
-    for (const desafio of DESAFIOS.filter((d) => d.status === 'aceito')) {
-      const confronto = confrontoPorId.get(desafio.confrontoId!)
-
-      expect(confronto).toBeDefined()
-      expect(confronto!.tipo).toBe('amistoso')
+  it('only pairs teams from the same sport as the match', () => {
+    for (const match of MATCHES) {
+      expect(byId.get(match.homeId)!.sport).toBe(match.sport)
+      expect(byId.get(match.awayId)!.sport).toBe(match.sport)
     }
   })
 
-  it('tem desafio pendente recebido, para o badge de pendências', () => {
-    const recebidosDoWalace = DESAFIOS.filter(
-      (d) => d.status === 'pendente' && porId.get(d.desafiadoId)?.cartolaId === 'c-01',
+  it('leaves scheduled matches without a score and finished ones with a score', () => {
+    for (const match of MATCHES) {
+      if (match.status === 'scheduled') expect(match.score).toBeNull()
+      if (match.status === 'finished') expect(match.score).not.toBeNull()
+    }
+  })
+
+  it('never draws in volleyball or basketball, and always closes volleyball at 3 sets', () => {
+    for (const match of MATCHES) {
+      if (match.status !== 'finished' || !match.score) continue
+      const { home, away } = match.score
+
+      if (match.sport === 'volleyball') {
+        expect(home).not.toBe(away)
+        expect(Math.max(home, away)).toBe(3)
+        expect(Math.min(home, away)).toBeLessThanOrEqual(2)
+      }
+      if (match.sport === 'basketball') {
+        expect(home).not.toBe(away)
+      }
+    }
+  })
+
+  it('references an existing competition on every official match', () => {
+    const competitions = new Set(COMPETITIONS.map((competition) => competition.id))
+
+    for (const match of MATCHES) {
+      if (match.kind === 'official') {
+        expect(competitions.has(match.competitionId!)).toBe(true)
+        expect(match.round).toBeGreaterThanOrEqual(1)
+      } else {
+        expect(match.competitionId).toBeNull()
+        expect(match.round).toBeNull()
+      }
+    }
+  })
+
+  it('has a live match so the round screen can exercise live scoring', () => {
+    expect(MATCHES.some((match) => match.status === 'live')).toBe(true)
+  })
+})
+
+describe('competitions', () => {
+  it('builds a full home-and-away schedule, one fixture per team each round', () => {
+    for (const competition of COMPETITIONS) {
+      const n = competition.teamIds.length
+      expect(competition.totalRounds).toBe(2 * (n - 1))
+      expect(competition.currentRound).toBeLessThanOrEqual(competition.totalRounds)
+
+      for (let round = 1; round <= competition.totalRounds; round++) {
+        const fixtures = MATCHES.filter(
+          (match) => match.competitionId === competition.id && match.round === round,
+        )
+        expect(fixtures).toHaveLength(n / 2)
+
+        const involved = fixtures.flatMap((match) => [match.homeId, match.awayId])
+        expect(new Set(involved).size).toBe(n)
+      }
+    }
+  })
+
+  it('makes every pair meet twice, with the ground swapped', () => {
+    for (const competition of COMPETITIONS) {
+      const fixtures = MATCHES.filter((match) => match.competitionId === competition.id)
+      const pairings: Map<string, string[]> = new Map()
+
+      for (const match of fixtures) {
+        const key = [match.homeId, match.awayId].sort().join('|')
+        pairings.set(key, [...(pairings.get(key) ?? []), match.homeId])
+      }
+
+      for (const [, hosts] of pairings) {
+        expect(hosts).toHaveLength(2)
+        expect(new Set(hosts).size).toBe(2)
+      }
+    }
+  })
+
+  it('finishes every round before the current one', () => {
+    for (const competition of COMPETITIONS) {
+      const earlier = MATCHES.filter(
+        (match) =>
+          match.competitionId === competition.id && (match.round ?? 0) < competition.currentRound,
+      )
+
+      expect(earlier.every((match) => match.status === 'finished')).toBe(true)
+    }
+  })
+})
+
+describe('challenges and reviews', () => {
+  const byId = new Map(TEAMS.map((team) => [team.id, team]))
+  const matchById = new Map(MATCHES.map((match) => [match.id, match]))
+
+  it('references existing teams from the same sport', () => {
+    for (const challenge of CHALLENGES) {
+      const challenger = byId.get(challenge.challengerId)
+      const challenged = byId.get(challenge.challengedId)
+
+      expect(challenger).toBeDefined()
+      expect(challenged).toBeDefined()
+      expect(challenger!.sport).toBe(challenged!.sport)
+    }
+  })
+
+  it('points an accepted challenge at an existing friendly', () => {
+    for (const challenge of CHALLENGES.filter((entry) => entry.status === 'accepted')) {
+      const match = matchById.get(challenge.matchId!)
+
+      expect(match).toBeDefined()
+      expect(match!.kind).toBe('friendly')
+    }
+  })
+
+  it('has a pending received challenge, for the pending badge', () => {
+    const receivedByWalace = CHALLENGES.filter(
+      (challenge) =>
+        challenge.status === 'pending' && byId.get(challenge.challengedId)?.managerId === 'm-01',
     )
 
-    expect(recebidosDoWalace.length).toBeGreaterThan(0)
+    expect(receivedByWalace.length).toBeGreaterThan(0)
   })
 
-  it('avaliação sempre nasce de um confronto encerrado entre as duas equipes', () => {
-    expect(AVALIACOES.length).toBeGreaterThan(0)
+  it('always grounds a review in a finished match between the two teams', () => {
+    expect(REVIEWS.length).toBeGreaterThan(0)
 
-    for (const avaliacao of AVALIACOES) {
-      const confronto = confrontoPorId.get(avaliacao.confrontoId)
+    for (const review of REVIEWS) {
+      const match = matchById.get(review.matchId)
 
-      expect(confronto).toBeDefined()
-      expect(confronto!.status).toBe('encerrado')
-      expect([confronto!.mandanteId, confronto!.visitanteId]).toContain(avaliacao.equipeId)
-      expect([confronto!.mandanteId, confronto!.visitanteId]).toContain(avaliacao.autorEquipeId)
-      expect(avaliacao.nota).toBeGreaterThanOrEqual(1)
-      expect(avaliacao.nota).toBeLessThanOrEqual(5)
+      expect(match).toBeDefined()
+      expect(match!.status).toBe('finished')
+      expect([match!.homeId, match!.awayId]).toContain(review.teamId)
+      expect([match!.homeId, match!.awayId]).toContain(review.authorTeamId)
+      expect(review.rating).toBeGreaterThanOrEqual(1)
+      expect(review.rating).toBeLessThanOrEqual(5)
     }
   })
 
-  it('ninguém avalia a própria equipe', () => {
-    for (const avaliacao of AVALIACOES) {
-      expect(porId.get(avaliacao.equipeId)!.cartolaId).not.toBe(avaliacao.autorCartolaId)
-      expect(porId.get(avaliacao.autorEquipeId)!.cartolaId).toBe(avaliacao.autorCartolaId)
+  it('lets nobody review their own team', () => {
+    for (const review of REVIEWS) {
+      expect(byId.get(review.teamId)!.managerId).not.toBe(review.authorManagerId)
+      expect(byId.get(review.authorTeamId)!.managerId).toBe(review.authorManagerId)
     }
   })
 })
 
-describe('determinismo', () => {
-  it('placarSimulado devolve sempre o mesmo resultado para a mesma semente', () => {
-    expect(placarSimulado('futebol', 'cf-x')).toEqual(placarSimulado('futebol', 'cf-x'))
-    expect(placarSimulado('volei', 'cf-x')).toEqual(placarSimulado('volei', 'cf-x'))
+describe('determinism', () => {
+  it('always returns the same simulated score for the same seed', () => {
+    expect(simulatedScore('soccer', 'mt-x')).toEqual(simulatedScore('soccer', 'mt-x'))
+    expect(simulatedScore('volleyball', 'mt-x')).toEqual(simulatedScore('volleyball', 'mt-x'))
   })
 
-  it('bancoInicial devolve cópias independentes das fixtures', () => {
-    const a = bancoInicial()
-    const b = bancoInicial()
+  it('gives initialDatabase independent copies of the fixtures', () => {
+    const a = initialDatabase()
+    const b = initialDatabase()
 
-    a.equipes[0]!.nome = 'Alterado'
+    a.teams[0]!.name = 'Changed'
 
-    expect(b.equipes[0]!.nome).not.toBe('Alterado')
-    expect(EQUIPES[0]!.nome).not.toBe('Alterado')
+    expect(b.teams[0]!.name).not.toBe('Changed')
+    expect(TEAMS[0]!.name).not.toBe('Changed')
   })
 })

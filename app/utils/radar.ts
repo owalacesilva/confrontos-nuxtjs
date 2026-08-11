@@ -1,85 +1,85 @@
-import type { Equipe, FiltroRadar } from '~/types'
-import { contemTexto, normalizar } from './texto'
+import type { RadarFilter, Team } from '~/types'
+import { includesText, normalize } from './text'
 
-export const FILTRO_VAZIO: FiltroRadar = {
-  modalidade: '',
-  busca: '',
-  bairro: '',
-  cidade: '',
-  uf: '',
-  estilo: '',
-  categoria: '',
-  sexo: '',
-  raioKm: 0,
+export const EMPTY_FILTER: RadarFilter = {
+  sport: '',
+  search: '',
+  neighborhood: '',
+  city: '',
+  state: '',
+  style: '',
+  category: '',
+  gender: '',
+  radiusKm: 0,
 }
 
 /**
- * Filtro do radar de oponentes. Todos os critérios combinam em AND; texto é
- * comparado sem acento e sem caixa; campo vazio não filtra.
+ * Opponent radar filter. Every criterion combines with AND; text is compared
+ * without accents or case; an empty field does not filter.
  */
-export function filtrarEquipes(equipes: Equipe[], filtro: Partial<FiltroRadar>): Equipe[] {
-  const f = { ...FILTRO_VAZIO, ...filtro }
+export function filterTeams(teams: Team[], filter: Partial<RadarFilter>): Team[] {
+  const f = { ...EMPTY_FILTER, ...filter }
 
-  return equipes.filter((equipe) => {
-    if (f.modalidade && equipe.modalidade !== f.modalidade) return false
-    if (f.estilo && equipe.estilo !== f.estilo) return false
-    if (f.categoria && equipe.categoria !== f.categoria) return false
-    if (f.sexo && equipe.sexo !== f.sexo) return false
-    if (f.uf && normalizar(equipe.regiao.uf) !== normalizar(f.uf)) return false
-    if (f.cidade && !contemTexto(equipe.regiao.cidade, f.cidade)) return false
-    if (f.bairro && !contemTexto(equipe.regiao.bairro, f.bairro)) return false
-    if (f.busca && !contemTexto(equipe.nome, f.busca)) return false
+  return teams.filter((team) => {
+    if (f.sport && team.sport !== f.sport) return false
+    if (f.style && team.style !== f.style) return false
+    if (f.category && team.category !== f.category) return false
+    if (f.gender && team.gender !== f.gender) return false
+    if (f.state && normalize(team.region.state) !== normalize(f.state)) return false
+    if (f.city && !includesText(team.region.city, f.city)) return false
+    if (f.neighborhood && !includesText(team.region.neighborhood, f.neighborhood)) return false
+    if (f.search && !includesText(team.name, f.search)) return false
     return true
   })
 }
 
-export function filtroAtivo(filtro: Partial<FiltroRadar>): boolean {
-  const f = { ...FILTRO_VAZIO, ...filtro }
-  return Object.entries(f).some(([chave, valor]) =>
-    chave === 'raioKm' ? Number(valor) > 0 : String(valor ?? '') !== '',
+export function hasActiveFilter(filter: Partial<RadarFilter>): boolean {
+  const f = { ...EMPTY_FILTER, ...filter }
+  return Object.entries(f).some(([key, value]) =>
+    key === 'radiusKm' ? Number(value) > 0 : String(value ?? '') !== '',
   )
 }
 
-/** Serializa o filtro para a query string, omitindo o que está vazio. */
-export function filtroParaQuery(filtro: Partial<FiltroRadar>): Record<string, string> {
-  const f = { ...FILTRO_VAZIO, ...filtro }
+/** Serializes the filter into the query string, leaving out empty fields. */
+export function filterToQuery(filter: Partial<RadarFilter>): Record<string, string> {
+  const f = { ...EMPTY_FILTER, ...filter }
   const query: Record<string, string> = {}
-  for (const [chave, valor] of Object.entries(f)) {
-    if (chave === 'raioKm') {
-      if (Number(valor) > 0) query.raioKm = String(valor)
+  for (const [key, value] of Object.entries(f)) {
+    if (key === 'radiusKm') {
+      if (Number(value) > 0) query.radiusKm = String(value)
       continue
     }
-    if (String(valor ?? '') !== '') query[chave] = String(valor)
+    if (String(value ?? '') !== '') query[key] = String(value)
   }
   return query
 }
 
-/** Reconstrói o filtro a partir da query string, ignorando valores inválidos. */
-export function queryParaFiltro(query: Record<string, unknown>): FiltroRadar {
-  const texto = (chave: keyof FiltroRadar): string => {
-    const valor = query[chave]
-    return typeof valor === 'string' ? valor : Array.isArray(valor) ? String(valor[0] ?? '') : ''
+/** Rebuilds the filter from the query string, ignoring invalid values. */
+export function queryToFilter(query: Record<string, unknown>): RadarFilter {
+  const text = (key: keyof RadarFilter): string => {
+    const value = query[key]
+    return typeof value === 'string' ? value : Array.isArray(value) ? String(value[0] ?? '') : ''
   }
-  const raio = Number(texto('raioKm'))
+  const radius = Number(text('radiusKm'))
 
   return {
-    ...FILTRO_VAZIO,
-    modalidade: (['futebol', 'volei', 'basquete'].includes(texto('modalidade'))
-      ? texto('modalidade')
-      : '') as FiltroRadar['modalidade'],
-    busca: texto('busca'),
-    bairro: texto('bairro'),
-    cidade: texto('cidade'),
-    uf: texto('uf'),
-    estilo: (['competitivo', 'recreativo', 'formacao', 'veteranos'].includes(texto('estilo'))
-      ? texto('estilo')
-      : '') as FiltroRadar['estilo'],
-    categoria: (['sub-15', 'sub-17', 'sub-20', 'adulto', 'master'].includes(texto('categoria'))
-      ? texto('categoria')
-      : '') as FiltroRadar['categoria'],
-    sexo: (['masculino', 'feminino', 'misto'].includes(texto('sexo'))
-      ? texto('sexo')
-      : '') as FiltroRadar['sexo'],
-    raioKm: Number.isFinite(raio) && raio > 0 ? raio : 0,
+    ...EMPTY_FILTER,
+    sport: (['soccer', 'volleyball', 'basketball'].includes(text('sport'))
+      ? text('sport')
+      : '') as RadarFilter['sport'],
+    search: text('search'),
+    neighborhood: text('neighborhood'),
+    city: text('city'),
+    state: text('state'),
+    style: (['competitive', 'recreational', 'development', 'veterans'].includes(text('style'))
+      ? text('style')
+      : '') as RadarFilter['style'],
+    category: (['u15', 'u17', 'u20', 'adult', 'masters'].includes(text('category'))
+      ? text('category')
+      : '') as RadarFilter['category'],
+    gender: (['male', 'female', 'mixed'].includes(text('gender'))
+      ? text('gender')
+      : '') as RadarFilter['gender'],
+    radiusKm: Number.isFinite(radius) && radius > 0 ? radius : 0,
   }
 }

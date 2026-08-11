@@ -5,14 +5,29 @@ usuário é um **cartola**: cria e administra várias equipes — de **futebol**
 **vôlei** e **basquete** ao mesmo tempo —, disputa ligas oficiais, procura
 oponentes na sua região e marca amistosos.
 
+> O código e a interface do aplicativo estão em inglês (`Team`, `Match`,
+> `Challenge`, rotas `/dashboard`, `/teams`, `/radar`, `/round`, `/challenges`).
+> Este README é a única peça do repositório em português.
+
 ## Rodando o projeto
+
+Com Node e pnpm na máquina:
 
 ```bash
 pnpm install
 pnpm dev          # http://localhost:3000
 ```
 
-Outros comandos:
+Ou sem instalar nada além do Docker:
+
+```bash
+docker compose up dev            # servidor de desenvolvimento com hot reload
+docker compose up app            # build de produção servido pelo Nitro
+docker compose run --rm test     # verificação de tipos + testes unitários
+docker compose run --rm cypress  # testes de ponta a ponta contra o serviço `app`
+```
+
+Comandos disponíveis:
 
 | Comando | O que faz |
 |---|---|
@@ -32,7 +47,7 @@ para todos:
 | `walace` | 3 equipes, uma por modalidade (melhor caminho para conhecer o app) |
 | `bruno`, `carla`, `diego` | 2–3 equipes cada, úteis para testar o ponto de vista de visitante |
 | `ana` | 2 equipes de futebol |
-| `novato` | nenhuma equipe — exercita o onboarding e os estados vazios |
+| `rookie` | nenhuma equipe — exercita o onboarding e os estados vazios |
 
 Para voltar às fixtures originais, limpe o `localStorage` do site (chaves
 `confrontos:*`).
@@ -40,36 +55,36 @@ Para voltar às fixtures originais, limpe o `localStorage` do site (chaves
 ## Funcionalidades
 
 **Acesso e multigestão.** Login com validação de campos e sessão persistida;
-rotas protegidas com retorno ao destino original. O painel do cartola lista
-todas as suas equipes com ranking, próximo jogo, desafios pendentes e série de
-resultados, e a navbar tem um seletor de **equipe ativa** que muda o contexto do
-resto do app.
+rotas protegidas com retorno ao destino original. O painel do cartola
+(*Dashboard*) lista todas as suas equipes com ranking, próximo jogo, desafios
+pendentes e série de resultados, e a navbar tem um seletor de **equipe ativa**
+que muda o contexto do resto do app.
 
 **Cadastro de equipe.** Formulário em quatro etapas (identidade, segmentação,
 região, mando de jogo) com validação por etapa, upload de brasão com limite de
 formato/tamanho, cores oficiais e prévia do card antes de confirmar.
 
-**Radar de oponentes.** Busca de equipes associadas com filtros de modalidade,
-nome, bairro/cidade/UF, tipo de equipe, categoria e sexo — todos refletidos na
-query string, então o link da busca é compartilhável. Ordenação por proximidade
-via geolocalização do navegador, com caminho manual (bairro de referência)
-quando a permissão é negada, e filtro por raio.
+**Radar de oponentes** (*Find Opponents*). Busca de equipes associadas com
+filtros de modalidade, nome, bairro/cidade/UF, tipo de equipe, categoria e sexo
+— todos refletidos na query string, então o link da busca é compartilhável.
+Ordenação por proximidade via geolocalização do navegador, com caminho manual
+(bairro de referência) quando a permissão é negada, e filtro por raio.
 
-**Desafios.** Envio de convite de amistoso com data, local e mensagem, validado
-contra modalidade/categoria incompatível, data no passado, duplicidade e
-conflito de horário. A caixa de desafios tem recebidos, enviados e histórico,
-com aceitar, recusar (com motivo), cancelar e contrapropor data/local. Aceitar
-cria o amistoso na agenda das duas equipes.
+**Desafios** (*Challenges*). Envio de convite de amistoso com data, local e
+mensagem, validado contra modalidade/categoria incompatível, data no passado,
+duplicidade e conflito de horário. A caixa de desafios tem recebidos, enviados e
+histórico, com aceitar, recusar (com motivo), cancelar e contrapropor data/local.
+Aceitar cria o amistoso na agenda das duas equipes.
 
 **Perfil do clube.** Vitrine pública (acessível sem sessão) com identidade,
 segmentação, ginásio de mando, ranking na modalidade, elenco agrupado pelas
 posições do esporte, estatísticas com maiores vitórias e piores derrotas,
 avaliações entre cartolas e agenda/histórico de confrontos.
 
-**Central de competições.** Jogos da rodada da equipe ativa com navegação entre
-rodadas, destaque do próprio confronto, placar ao vivo (pausado quando a aba sai
-de foco) e classificação adaptada ao esporte — vôlei e basquete não exibem
-coluna de empate, e a unidade do placar muda entre gols, sets e cestas.
+**Central de competições** (*Current Round*). Jogos da rodada da equipe ativa com
+navegação entre rodadas, destaque do próprio confronto, placar ao vivo (pausado
+quando a aba sai de foco) e classificação adaptada ao esporte — vôlei e basquete
+não exibem coluna de empate, e a unidade do placar muda entre gols, sets e cestas.
 
 ## Arquitetura
 
@@ -87,7 +102,7 @@ Três decisões que explicam o resto do código:
 
 1. **Modalidade é dado, não código duplicado.** Pontuação, posições, limite de
    elenco, rótulos de placar e critérios de desempate vivem em
-   `app/data/regras.ts`. Ranking e classificação nunca cruzam esportes.
+   `app/data/rules.ts`. Ranking e classificação nunca cruzam esportes.
 2. **Nada de fixture dentro de componente.** Tudo passa pelos composables, que
    têm assinatura assíncrona. Trocar por HTTP é reimplementar os composables —
    o resto do app não muda.
@@ -116,7 +131,7 @@ dropdown, modal, toast) são inicializados em `onMounted`.
 ## Documentação
 
 - [`docs/BACKLOG.md`](docs/BACKLOG.md) — backlog original, em formato de issues.
-- [`docs/IMPLEMENTACAO.md`](docs/IMPLEMENTACAO.md) — de cada item do backlog para
-  o código e os testes que o cobrem.
+- [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md) — de cada item do backlog
+  para o código e os testes que o cobrem.
 - [`scripts/create-github-issues.sh`](scripts/create-github-issues.sh) — publica
   o backlog como issues no GitHub (dry-run por padrão).

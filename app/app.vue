@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Título da aba: "Painel Geral · Confrontos"; sem título de página, só a marca.
+// Tab title: "Dashboard · Confrontos"; with no page title, just the brand.
 useHead({
-  titleTemplate: (titulo) => (titulo ? `${titulo} · Confrontos` : 'Confrontos'),
+  titleTemplate: (title) => (title ? `${title} · Confrontos` : 'Confrontos'),
 })
 </script>
 

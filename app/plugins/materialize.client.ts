@@ -1,9 +1,9 @@
 /**
- * Componentes JS do Materialize.
+ * Materialize JS components.
  *
- * Só existem no cliente (o import mexe em `document` ao carregar) e precisam de
- * inicialização explícita sobre um elemento — por isso as telas inicializam
- * dentro de `onMounted`, nunca no setup.
+ * They only exist on the client (importing the module touches `document`) and
+ * need to be initialized against an element in the DOM — which is why the
+ * screens initialize inside `onMounted`, never in setup.
  */
 import { Dropdown, Modal, Sidenav, Tabs, Toast, Tooltip } from '@materializecss/materialize'
 
@@ -11,8 +11,8 @@ export default defineNuxtPlugin(() => {
   return {
     provide: {
       materialize: { Dropdown, Modal, Sidenav, Tabs, Tooltip },
-      toast: (texto: string, classes = '') => {
-        new Toast({ text: texto, classes: ['toast-confrontos', classes].filter(Boolean).join(' ') })
+      toast: (text: string, classes = '') => {
+        new Toast({ text, classes: ['app-toast', classes].filter(Boolean).join(' ') })
       },
     },
   }

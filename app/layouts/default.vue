@@ -1,8 +1,8 @@
 <template>
   <div>
-    <a class="pular-para-conteudo" href="#conteudo">Pular para o conteúdo</a>
+    <a class="skip-link" href="#content">Skip to content</a>
     <AppNavbar />
-    <main id="conteudo" class="conteudo">
+    <main id="content" class="content">
       <div class="container">
         <slot />
       </div>

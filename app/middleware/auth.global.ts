@@ -1,32 +1,32 @@
 /**
- * Rotas protegidas.
+ * Protected routes.
  *
- * Tudo exige sessão, com duas exceções: o login e a vitrine pública de um
- * clube (`/times/:id`) — que existe justamente para ser compartilhada.
- * O destino original vai na query `redirecionar`, para o login devolver o
- * cartola onde ele estava.
+ * Everything requires a session, with two exceptions: the login screen and a
+ * club's public showcase (`/teams/:id`) — which exists precisely to be shared.
+ * The original destination travels in the `redirect` query, so the login screen
+ * can send the manager back where they were.
  */
-const PERFIL_PUBLICO = /^\/times\/[^/]+$/
+const PUBLIC_PROFILE = /^\/teams\/[^/]+$/
 
-function ehPublica(caminho: string): boolean {
-  if (caminho === '/login') return true
-  if (caminho === '/times/nova') return false
-  return PERFIL_PUBLICO.test(caminho)
+function isPublic(path: string): boolean {
+  if (path === '/login') return true
+  if (path === '/teams/new') return false
+  return PUBLIC_PROFILE.test(path)
 }
 
 export default defineNuxtRouteMiddleware((to) => {
-  const { autenticado } = useAuth()
+  const { isAuthenticated } = useAuth()
 
-  if (autenticado.value) {
-    // Já autenticado não tem o que fazer na tela de login.
+  if (isAuthenticated.value) {
+    // An authenticated manager has nothing to do on the login screen.
     if (to.path === '/login') {
-      const destino = typeof to.query.redirecionar === 'string' ? to.query.redirecionar : '/painel'
-      return navigateTo(destino)
+      const destination = typeof to.query.redirect === 'string' ? to.query.redirect : '/dashboard'
+      return navigateTo(destination)
     }
     return
   }
 
-  if (ehPublica(to.path)) return
+  if (isPublic(to.path)) return
 
-  return navigateTo({ path: '/login', query: { redirecionar: to.fullPath } })
+  return navigateTo({ path: '/login', query: { redirect: to.fullPath } })
 })

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# Cria labels, milestones e issues do backlog no GitHub a partir de docs/BACKLOG.md.
+# Creates the backlog labels, milestones and issues on GitHub from docs/BACKLOG.md.
 #
-#   ./scripts/create-github-issues.sh            # dry-run: só mostra o que faria
-#   ./scripts/create-github-issues.sh --create   # cria de verdade
+#   ./scripts/create-github-issues.sh            # dry-run: only prints what it would do
+#   ./scripts/create-github-issues.sh --create   # actually creates them
 #
-# Requer: gh (GitHub CLI) autenticado — `gh auth login`.
-# A criação de issues NÃO é idempotente: rodar --create duas vezes duplica tudo.
+# Requires: gh (GitHub CLI) authenticated — `gh auth login`.
+# Issue creation is NOT idempotent: running --create twice duplicates everything.
 
 set -euo pipefail
 
@@ -18,48 +18,48 @@ case "${1:-}" in
   --create)  MODE="create" ;;
   --dry-run|"") MODE="dry-run" ;;
   -h|--help) sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
-  *) echo "Argumento desconhecido: $1 (use --create ou --dry-run)" >&2; exit 2 ;;
+  *) echo "Unknown argument: $1 (use --create or --dry-run)" >&2; exit 2 ;;
 esac
 
-[[ -f "$BACKLOG" ]] || { echo "Backlog não encontrado: $BACKLOG" >&2; exit 1; }
+[[ -f "$BACKLOG" ]] || { echo "Backlog not found: $BACKLOG" >&2; exit 1; }
 
-# label|cor|descrição
+# label|color|description
 LABELS=(
-  "P0|b60205|Bloqueia o resto do backlog"
-  "P1|d93f0b|Necessário para o produto fazer sentido"
-  "P2|fbca04|Incremento de valor, pode esperar"
-  "infra|6f42c1|Build, dependências, tipos, CI"
-  "ui|1d76db|Layout, componentes, estilo"
-  "auth|0e8a16|Login e sessão"
-  "teams|0052cc|Multiequipes e cadastro"
-  "matchmaking|006b75|Radar, filtros, desafios"
-  "club-profile|d4c5f9|Página do clube"
-  "competitions|f9d0c4|Rodadas e classificação"
-  "test|bfd4f2|Testes automatizados"
+  "P0|b60205|Blocks the rest of the backlog"
+  "P1|d93f0b|Required for the product to make sense"
+  "P2|fbca04|Adds value, can wait"
+  "infra|6f42c1|Build, dependencies, types, CI"
+  "ui|1d76db|Layout, components, styling"
+  "auth|0e8a16|Login and session"
+  "teams|0052cc|Multi-team management and registration"
+  "matchmaking|006b75|Radar, filters, challenges"
+  "club-profile|d4c5f9|Club page"
+  "competitions|f9d0c4|Rounds and standings"
+  "test|bfd4f2|Automated tests"
 )
 
 milestone_title() {
   case "$1" in
-    M1) echo "M1 — Fundação de UI" ;;
-    M2) echo "M2 — Autenticação e Acesso" ;;
-    M3) echo "M3 — Gestão Multiequipes" ;;
-    M4) echo "M4 — Radar e Matchmaking Regional" ;;
-    M5) echo "M5 — Perfil do Clube" ;;
-    M6) echo "M6 — Central de Competições" ;;
-    M7) echo "M7 — Qualidade e CI" ;;
+    M1) echo "M1 — UI Foundation" ;;
+    M2) echo "M2 — Access and Authentication" ;;
+    M3) echo "M3 — Multi-Team Management" ;;
+    M4) echo "M4 — Radar and Regional Matchmaking" ;;
+    M5) echo "M5 — Club Profile" ;;
+    M6) echo "M6 — Competition Center" ;;
+    M7) echo "M7 — Quality and CI" ;;
     *) echo "" ;;
   esac
 }
 
 if [[ "$MODE" == "create" ]]; then
-  command -v gh >/dev/null 2>&1 || { echo "gh não encontrado. Instale o GitHub CLI: https://cli.github.com" >&2; exit 1; }
-  gh auth status >/dev/null 2>&1 || { echo "gh não autenticado. Rode: gh auth login" >&2; exit 1; }
+  command -v gh >/dev/null 2>&1 || { echo "gh not found. Install the GitHub CLI: https://cli.github.com" >&2; exit 1; }
+  gh auth status >/dev/null 2>&1 || { echo "gh is not authenticated. Run: gh auth login" >&2; exit 1; }
 fi
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-# Fatia o backlog: cada issue vira <NN>.title / <NN>.meta / <NN>.body
+# Slices the backlog: each issue becomes <NN>.title / <NN>.meta / <NN>.body
 awk -v outdir="$TMP" '
   /<!--issue-->/      { n++; have_title=0; have_meta=0; inside=1; next }
   /<!--\/issue-->/    { inside=0; next }
@@ -77,18 +77,18 @@ awk -v outdir="$TMP" '
       have_meta = 1
       next
     }
-    if (!have_title) next                       # ignora linhas antes do título
+    if (!have_title) next                       # skip lines before the title
     print $0 >> sprintf("%s/%02d.body", outdir, n)
   }
 ' "$BACKLOG"
 
 shopt -s nullglob
 titles=("$TMP"/*.title)
-(( ${#titles[@]} > 0 )) || { echo "Nenhuma issue encontrada em $BACKLOG" >&2; exit 1; }
+(( ${#titles[@]} > 0 )) || { echo "No issue found in $BACKLOG" >&2; exit 1; }
 
 echo "Backlog: $BACKLOG"
-echo "Issues encontradas: ${#titles[@]}"
-echo "Modo: $MODE"
+echo "Issues found: ${#titles[@]}"
+echo "Mode: $MODE"
 echo
 
 # ── Labels ────────────────────────────────────────────────────────────────────
@@ -117,9 +117,9 @@ for slug in M1 M2 M3 M4 M5 M6 M7; do
     number="$(printf '%s\n' "$existing" | awk -F'\t' -v t="$title" '$2==t {print $1; exit}')"
     if [[ -z "$number" ]]; then
       number="$(gh api repos/:owner/:repo/milestones -f title="$title" -q '.number')"
-      echo "  ok  $title (novo, #$number)"
+      echo "  ok  $title (new, #$number)"
     else
-      echo "  --  $title (já existe, #$number)"
+      echo "  --  $title (already exists, #$number)"
     fi
     MS_NUMBER["$slug"]="$number"
   else
@@ -147,7 +147,7 @@ for tf in "${titles[@]}"; do
 
   ms_title="$(milestone_title "$ms_slug")"
   if [[ -z "$ms_title" ]]; then
-    echo "  !!  $title — milestone inválida ('$ms_slug'), pulando" >&2
+    echo "  !!  $title — invalid milestone ('$ms_slug'), skipping" >&2
     continue
   fi
 
@@ -163,14 +163,14 @@ for tf in "${titles[@]}"; do
     created=$((created + 1))
   else
     printf '  +   %s\n' "$title"
-    printf '      labels: %s | milestone: %s | corpo: %s linhas\n' \
+    printf '      labels: %s | milestone: %s | body: %s lines\n' \
       "${labels:-—}" "$ms_title" "$(printf '%s\n' "$body" | wc -l | tr -d ' ')"
   fi
 done
 echo
 
 if [[ "$MODE" == "create" ]]; then
-  echo "Concluído: $created issues criadas."
+  echo "Done: $created issues created."
 else
-  echo "Dry-run: nada foi criado. Rode com --create para publicar."
+  echo "Dry-run: nothing was created. Run with --create to publish."
 fi

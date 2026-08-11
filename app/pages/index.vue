@@ -1,8 +1,8 @@
 <script setup lang="ts">
-/** A raiz não tem conteúdo próprio: o cartola autenticado começa no painel. */
-const { autenticado } = useAuth()
+/** The root has no content of its own: an authenticated manager starts on the dashboard. */
+const { isAuthenticated } = useAuth()
 
-await navigateTo(autenticado.value ? '/painel' : '/login', { replace: true })
+await navigateTo(isAuthenticated.value ? '/dashboard' : '/login', { replace: true })
 </script>
 
 <template>

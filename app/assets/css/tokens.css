@@ -1,44 +1,44 @@
 /**
- * Tokens e ajustes do Confrontos sobre o Materialize.
+ * Confrontos tokens and overrides on top of Materialize.
  *
- * Carregado depois do materialize.min.css: o que está aqui vence o tema padrão.
- * Cada modalidade tem uma cor de acento própria — é o que permite distinguir
- * futebol, vôlei e basquete de relance no painel multiequipes.
+ * Loaded after materialize.min.css: whatever is here beats the default theme.
+ * Each sport has its own accent color — that is what lets you tell soccer,
+ * volleyball and basketball apart at a glance on the multi-team dashboard.
  */
 
 :root {
-  --cor-primaria: #0b3d91;
-  --cor-primaria-escura: #082c6b;
-  --cor-primaria-clara: #1e5bc6;
-  --cor-acento: #ff6f00;
+  --primary: #0b3d91;
+  --primary-dark: #082c6b;
+  --primary-light: #1e5bc6;
+  --accent: #ff6f00;
 
-  --acento-futebol: #2e7d32;
-  --acento-volei: #0277bd;
-  --acento-basquete: #ef6c00;
+  --accent-soccer: #2e7d32;
+  --accent-volleyball: #0277bd;
+  --accent-basketball: #ef6c00;
 
-  --fundo: #f4f6fa;
-  --superficie: #ffffff;
-  --superficie-alt: #eef1f7;
-  --texto: #1a1f2b;
-  --texto-suave: #5b6472;
-  --borda: #dde3ec;
+  --background: #f4f6fa;
+  --surface: #ffffff;
+  --surface-alt: #eef1f7;
+  --text: #1a1f2b;
+  --text-muted: #5b6472;
+  --border: #dde3ec;
 
-  --ok: #2e7d32;
-  --erro: #c62828;
-  --aviso: #ef6c00;
-  --ao-vivo: #d32f2f;
+  --success: #2e7d32;
+  --danger: #c62828;
+  --warning: #ef6c00;
+  --live: #d32f2f;
 
-  --raio: 10px;
-  --raio-pequeno: 6px;
-  --sombra-1: 0 1px 2px rgba(16, 24, 40, 0.06), 0 2px 6px rgba(16, 24, 40, 0.08);
-  --sombra-2: 0 8px 24px rgba(16, 24, 40, 0.14);
-  --altura-navbar: 64px;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.06), 0 2px 6px rgba(16, 24, 40, 0.08);
+  --shadow-2: 0 8px 24px rgba(16, 24, 40, 0.14);
+  --navbar-height: 64px;
 }
 
 html,
 body {
-  background-color: var(--fundo);
-  color: var(--texto);
+  background-color: var(--background);
+  color: var(--text);
   font-family: 'Roboto', -apple-system, 'Segoe UI', sans-serif;
 }
 
@@ -48,38 +48,38 @@ h3,
 h4,
 h5 {
   font-weight: 500;
-  color: var(--texto);
+  color: var(--text);
 }
 
 a {
-  color: var(--cor-primaria-clara);
+  color: var(--primary-light);
 }
 
-/* ── Acessibilidade ─────────────────────────────────────────────────────── */
+/* ── Accessibility ──────────────────────────────────────────────────────── */
 
 :focus-visible {
-  outline: 3px solid var(--cor-acento);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
-.pular-para-conteudo {
+.skip-link {
   position: absolute;
   left: -9999px;
   top: 0;
   z-index: 1200;
   padding: 12px 20px;
-  background: var(--superficie);
-  color: var(--cor-primaria);
+  background: var(--surface);
+  color: var(--primary);
   font-weight: 500;
 }
 
-.pular-para-conteudo:focus {
+.skip-link:focus {
   left: 8px;
   top: 8px;
 }
 
-.apenas-leitores {
+.sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -88,16 +88,16 @@ a {
   white-space: nowrap;
 }
 
-/* ── Navegação ──────────────────────────────────────────────────────────── */
+/* ── Navigation ─────────────────────────────────────────────────────────── */
 
-nav.nav-confrontos {
-  background-color: var(--cor-primaria);
-  box-shadow: var(--sombra-1);
-  height: var(--altura-navbar);
-  line-height: var(--altura-navbar);
+nav.app-nav {
+  background-color: var(--primary);
+  box-shadow: var(--shadow-1);
+  height: var(--navbar-height);
+  line-height: var(--navbar-height);
 }
 
-nav.nav-confrontos .brand-logo {
+nav.app-nav .brand-logo {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -105,21 +105,41 @@ nav.nav-confrontos .brand-logo {
   letter-spacing: 0.5px;
 }
 
-nav.nav-confrontos ul a {
+nav.app-nav ul a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 0 14px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
-nav.nav-confrontos .nav-item.ativo {
+/*
+ * The navbar must never wrap onto a second line: `.navbar-fixed` only reserves
+ * one row of height, so a wrapped navbar ends up covering the page content.
+ * Hence no wrapping, plus a hard cap on the longest item (the team name).
+ */
+nav.app-nav .nav-wrapper > ul.right {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+nav.app-nav .active-team-name {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+nav.app-nav .nav-item.active {
   background-color: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 -3px 0 var(--cor-acento);
+  box-shadow: inset 0 -3px 0 var(--accent);
 }
 
-nav.nav-confrontos .badge-pendencias {
-  background-color: var(--cor-acento);
+nav.app-nav .pending-badge,
+.sidenav .pending-badge {
+  background-color: var(--accent);
   color: #fff;
   border-radius: 999px;
   font-size: 0.72rem;
@@ -132,28 +152,28 @@ nav.nav-confrontos .badge-pendencias {
   margin-left: 4px;
 }
 
-.sidenav .brasao-mini,
-nav.nav-confrontos .brasao-mini {
+.sidenav .crest-mini,
+nav.app-nav .crest-mini {
   flex: 0 0 auto;
 }
 
-.sidenav li > a.ativo {
-  background-color: var(--superficie-alt);
-  color: var(--cor-primaria);
+.sidenav li > a.active {
+  background-color: var(--surface-alt);
+  color: var(--primary);
   font-weight: 500;
 }
 
-/* Menus de conta e de equipe ativa. */
+/* Account and active-team menus. */
 .dropdown-content li > a,
 .dropdown-content li > span {
-  color: var(--texto);
+  color: var(--text);
 }
 
-.dropdown-content.menu-equipes {
+.dropdown-content.teams-menu {
   min-width: 260px;
 }
 
-.dropdown-content .item-equipe {
+.dropdown-content .team-item {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -161,23 +181,23 @@ nav.nav-confrontos .brasao-mini {
   line-height: 1.2;
 }
 
-.dropdown-content .item-equipe .rotulo {
+.dropdown-content .team-item .label {
   display: flex;
   flex-direction: column;
 }
 
-.dropdown-content .item-equipe .rotulo small {
-  color: var(--texto-suave);
+.dropdown-content .team-item .label small {
+  color: var(--text-muted);
 }
 
-/* ── Conteúdo ───────────────────────────────────────────────────────────── */
+/* ── Content ────────────────────────────────────────────────────────────── */
 
-.conteudo {
+.content {
   padding: 24px 0 72px;
-  min-height: calc(100vh - var(--altura-navbar));
+  min-height: calc(100vh - var(--navbar-height));
 }
 
-.cabecalho-pagina {
+.page-header {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -186,25 +206,25 @@ nav.nav-confrontos .brasao-mini {
   margin-bottom: 20px;
 }
 
-.cabecalho-pagina h1 {
+.page-header h1 {
   font-size: 1.75rem;
   margin: 0;
 }
 
-.cabecalho-pagina p {
+.page-header p {
   margin: 4px 0 0;
-  color: var(--texto-suave);
+  color: var(--text-muted);
 }
 
 .card {
-  border-radius: var(--raio);
-  box-shadow: var(--sombra-1);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-1);
   transition: box-shadow 0.18s ease, transform 0.18s ease;
 }
 
-.card.interativo:hover,
-.card.interativo:focus-within {
-  box-shadow: var(--sombra-2);
+.card.interactive:hover,
+.card.interactive:focus-within {
+  box-shadow: var(--shadow-2);
   transform: translateY(-2px);
 }
 
@@ -212,20 +232,28 @@ nav.nav-confrontos .brasao-mini {
   padding: 18px;
 }
 
-.painel {
-  background: var(--superficie);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 18px;
 }
 
-/* ── Botões ─────────────────────────────────────────────────────────────── */
+.section-title {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  margin: 0 0 12px;
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
 
 .btn,
 .btn-large,
 .btn-small {
-  background-color: var(--cor-primaria);
-  border-radius: var(--raio-pequeno);
+  background-color: var(--primary);
+  border-radius: var(--radius-sm);
   font-weight: 500;
   letter-spacing: 0.3px;
   text-transform: none;
@@ -234,41 +262,41 @@ nav.nav-confrontos .brasao-mini {
 .btn:hover,
 .btn-large:hover,
 .btn-small:hover {
-  background-color: var(--cor-primaria-escura);
+  background-color: var(--primary-dark);
 }
 
-.btn.acento,
-.btn-large.acento,
-.btn-floating.acento {
-  background-color: var(--cor-acento);
+.btn.accent,
+.btn-large.accent,
+.btn-floating.accent {
+  background-color: var(--accent);
 }
 
-.btn.acento:hover {
+.btn.accent:hover {
   background-color: #e56300;
 }
 
 .btn-flat {
   text-transform: none;
   font-weight: 500;
-  color: var(--cor-primaria);
+  color: var(--primary);
 }
 
-.btn.desabilitado,
+.btn.is-disabled,
 .btn[disabled] {
   pointer-events: none;
   opacity: 0.55;
 }
 
-.btn-floating.btn-large.fab-fixo {
+.btn-floating.btn-large.fab-fixed {
   position: fixed;
   right: 24px;
   bottom: 24px;
   z-index: 900;
 }
 
-/* ── Identidade de equipe ───────────────────────────────────────────────── */
+/* ── Team identity ──────────────────────────────────────────────────────── */
 
-.brasao {
+.crest {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -278,16 +306,16 @@ nav.nav-confrontos .brasao-mini {
   overflow: hidden;
   flex: 0 0 auto;
   border: 2px solid rgba(255, 255, 255, 0.7);
-  box-shadow: var(--sombra-1);
+  box-shadow: var(--shadow-1);
 }
 
-.brasao img {
+.crest img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.chip-modalidade {
+.sport-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -299,66 +327,66 @@ nav.nav-confrontos .brasao-mini {
   white-space: nowrap;
 }
 
-.chip-modalidade .material-icons {
+.sport-chip .material-icons {
   font-size: 16px;
 }
 
-.chip-modalidade.futebol {
-  background-color: var(--acento-futebol);
+.sport-chip.soccer {
+  background-color: var(--accent-soccer);
 }
 
-.chip-modalidade.volei {
-  background-color: var(--acento-volei);
+.sport-chip.volleyball {
+  background-color: var(--accent-volleyball);
 }
 
-.chip-modalidade.basquete {
-  background-color: var(--acento-basquete);
+.sport-chip.basketball {
+  background-color: var(--accent-basketball);
 }
 
-.faixa-modalidade {
+.sport-stripe {
   height: 4px;
-  border-radius: var(--raio) var(--raio) 0 0;
+  border-radius: var(--radius) var(--radius) 0 0;
 }
 
-.faixa-modalidade.futebol {
-  background-color: var(--acento-futebol);
+.sport-stripe.soccer {
+  background-color: var(--accent-soccer);
 }
 
-.faixa-modalidade.volei {
-  background-color: var(--acento-volei);
+.sport-stripe.volleyball {
+  background-color: var(--accent-volleyball);
 }
 
-.faixa-modalidade.basquete {
-  background-color: var(--acento-basquete);
+.sport-stripe.basketball {
+  background-color: var(--accent-basketball);
 }
 
-.etiqueta {
+.tag {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  border-radius: var(--raio-pequeno);
-  background: var(--superficie-alt);
-  color: var(--texto-suave);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  color: var(--text-muted);
   font-size: 0.78rem;
   font-weight: 500;
 }
 
-.etiqueta.ao-vivo {
+.tag.live {
   background: rgba(211, 47, 47, 0.12);
-  color: var(--ao-vivo);
+  color: var(--live);
 }
 
-.etiqueta.ao-vivo::before {
+.tag.live::before {
   content: '';
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--ao-vivo);
-  animation: pulsar 1.4s ease-in-out infinite;
+  background: var(--live);
+  animation: pulse 1.4s ease-in-out infinite;
 }
 
-@keyframes pulsar {
+@keyframes pulse {
   0%,
   100% {
     opacity: 1;
@@ -369,18 +397,18 @@ nav.nav-confrontos .brasao-mini {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .etiqueta.ao-vivo::before {
+  .tag.live::before {
     animation: none;
   }
-  .card.interativo:hover {
+  .card.interactive:hover {
     transform: none;
   }
 }
 
-/* ── Formulários ────────────────────────────────────────────────────────── */
+/* ── Forms ──────────────────────────────────────────────────────────────── */
 
 .input-field > label {
-  color: var(--texto-suave);
+  color: var(--text-muted);
 }
 
 input:not([type]):focus:not([readonly]),
@@ -391,122 +419,122 @@ input[type='date']:focus:not([readonly]),
 input[type='datetime-local']:focus:not([readonly]),
 input[type='search']:focus:not([readonly]),
 textarea.materialize-textarea:focus:not([readonly]) {
-  border-bottom-color: var(--cor-primaria);
-  box-shadow: 0 1px 0 0 var(--cor-primaria);
+  border-bottom-color: var(--primary);
+  box-shadow: 0 1px 0 0 var(--primary);
 }
 
 input:not([type]):focus:not([readonly]) + label,
 input[type='text']:focus:not([readonly]) + label,
 input[type='password']:focus:not([readonly]) + label,
 textarea.materialize-textarea:focus:not([readonly]) + label {
-  color: var(--cor-primaria);
+  color: var(--primary);
 }
 
 select.browser-default {
   height: 42px;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-pequeno);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   padding: 0 10px;
-  background-color: var(--superficie);
-  color: var(--texto);
+  background-color: var(--surface);
+  color: var(--text);
 }
 
-.campo-rotulo {
+.field-label {
   display: block;
   font-size: 0.82rem;
   font-weight: 500;
-  color: var(--texto-suave);
+  color: var(--text-muted);
   margin-bottom: 4px;
 }
 
-.erro-campo {
+.field-error {
   display: block;
-  color: var(--erro);
+  color: var(--danger);
   font-size: 0.82rem;
   margin-top: 4px;
 }
 
-.lista-erros {
+.error-list {
   margin: 0;
   padding-left: 20px;
-  color: var(--erro);
+  color: var(--danger);
   font-size: 0.88rem;
 }
 
-.aviso-caixa {
-  border-left: 4px solid var(--cor-primaria);
-  background: var(--superficie-alt);
-  border-radius: var(--raio-pequeno);
+.callout {
+  border-left: 4px solid var(--primary);
+  background: var(--surface-alt);
+  border-radius: var(--radius-sm);
   padding: 12px 14px;
-  color: var(--texto);
+  color: var(--text);
   font-size: 0.9rem;
 }
 
-.aviso-caixa.erro {
-  border-left-color: var(--erro);
+.callout.error {
+  border-left-color: var(--danger);
   background: rgba(198, 40, 40, 0.08);
 }
 
-.aviso-caixa.ok {
-  border-left-color: var(--ok);
+.callout.success {
+  border-left-color: var(--success);
   background: rgba(46, 125, 50, 0.08);
 }
 
-/* ── Tabelas ────────────────────────────────────────────────────────────── */
+/* ── Tables ─────────────────────────────────────────────────────────────── */
 
-.tabela-rolagem {
+.table-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
 
-table.classificacao {
+table.standings {
   min-width: 640px;
-  background: var(--superficie);
+  background: var(--surface);
 }
 
-table.classificacao thead th {
+table.standings thead th {
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  color: var(--texto-suave);
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
-table.classificacao td,
-table.classificacao th {
+table.standings td,
+table.standings th {
   padding: 10px 8px;
 }
 
-table.classificacao tr.minha-equipe {
+table.standings tr.my-team {
   background-color: rgba(11, 61, 145, 0.08);
   font-weight: 500;
 }
 
-/* ── Estados ────────────────────────────────────────────────────────────── */
+/* ── States ─────────────────────────────────────────────────────────────── */
 
-.estado-vazio {
+.empty-state {
   text-align: center;
   padding: 48px 20px;
-  background: var(--superficie);
-  border: 1px dashed var(--borda);
-  border-radius: var(--raio);
-  color: var(--texto-suave);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
 }
 
-.estado-vazio .material-icons {
+.empty-state .material-icons {
   font-size: 48px;
-  color: var(--cor-primaria-clara);
+  color: var(--primary-light);
   opacity: 0.5;
 }
 
-.esqueleto {
-  background: linear-gradient(90deg, var(--superficie-alt) 25%, #e3e8f1 37%, var(--superficie-alt) 63%);
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-alt) 25%, #e3e8f1 37%, var(--surface-alt) 63%);
   background-size: 400% 100%;
-  animation: brilho 1.3s ease infinite;
-  border-radius: var(--raio-pequeno);
+  animation: shimmer 1.3s ease infinite;
+  border-radius: var(--radius-sm);
 }
 
-@keyframes brilho {
+@keyframes shimmer {
   0% {
     background-position: 100% 50%;
   }
@@ -515,12 +543,13 @@ table.classificacao tr.minha-equipe {
   }
 }
 
-.serie {
+/* Recent form: W/D/L badges. */
+.form-run {
   display: inline-flex;
   gap: 4px;
 }
 
-.serie span {
+.form-run span {
   width: 22px;
   height: 22px;
   border-radius: 50%;
@@ -532,52 +561,104 @@ table.classificacao tr.minha-equipe {
   justify-content: center;
 }
 
-.serie .V {
-  background: var(--ok);
+.form-run .W {
+  background: var(--success);
 }
 
-.serie .E {
+.form-run .D {
   background: #757575;
 }
 
-.serie .D {
-  background: var(--erro);
+.form-run .L {
+  background: var(--danger);
 }
 
-.estrelas {
+.stars {
   color: #f9a825;
   letter-spacing: 2px;
 }
 
+/* Section tabs (club profile, challenge boxes). */
+.section-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 18px;
+}
+
+.section-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  padding: 12px 14px;
+  cursor: pointer;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.section-tabs button.active {
+  color: var(--primary);
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+.section-tabs .material-icons {
+  font-size: 18px;
+}
+
 /* ── Toast ──────────────────────────────────────────────────────────────── */
 
-.toast-confrontos {
-  border-radius: var(--raio-pequeno);
+.app-toast {
+  border-radius: var(--radius-sm);
   font-weight: 500;
 }
 
-.toast-confrontos.toast-ok {
+.app-toast.toast-success {
   background-color: #1b5e20;
 }
 
-.toast-confrontos.toast-erro {
+.app-toast.toast-error {
   background-color: #b71c1c;
 }
 
-/* ── Responsivo ─────────────────────────────────────────────────────────── */
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+
+/* Icons cost horizontal room the navbar does not have in this range. */
+@media (max-width: 1200px) {
+  nav.app-nav .nav-icon,
+  nav.app-nav .nav-label {
+    display: none;
+  }
+}
 
 @media (max-width: 992px) {
-  nav.nav-confrontos ul a {
+  nav.app-nav ul a {
     padding: 0 10px;
   }
 }
 
+/* Materialize reserves only 56px for `.navbar-fixed` below 601px. */
 @media (max-width: 600px) {
-  .cabecalho-pagina h1 {
+  :root {
+    --navbar-height: 56px;
+  }
+
+  nav.app-nav {
+    height: 56px;
+    line-height: 56px;
+  }
+}
+
+@media (max-width: 600px) {
+  .page-header h1 {
     font-size: 1.4rem;
   }
 
-  .conteudo {
+  .content {
     padding: 16px 0 88px;
   }
 

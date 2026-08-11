@@ -1,74 +1,70 @@
-import type { Coordenada, Equipe, EquipeComDistancia, Regiao } from '~/types'
+import type { Coordinates, Region, Team, TeamWithDistance } from '~/types'
 
-const RAIO_TERRA_KM = 6371
+const EARTH_RADIUS_KM = 6371
 
-function grausParaRadianos(graus: number): number {
-  return (graus * Math.PI) / 180
+function toRadians(degrees: number): number {
+  return (degrees * Math.PI) / 180
 }
 
 /**
- * Distância em km entre duas coordenadas (fórmula de Haversine).
- * Arredondada em uma casa — precisão de rua não muda decisão de matchmaking.
+ * Distance in km between two coordinates (Haversine formula).
+ * Rounded to one decimal — street-level precision changes no matchmaking call.
  */
-export function distanciaKm(origem: Coordenada, destino: Coordenada): number {
-  const dLat = grausParaRadianos(destino.lat - origem.lat)
-  const dLng = grausParaRadianos(destino.lng - origem.lng)
-  const lat1 = grausParaRadianos(origem.lat)
-  const lat2 = grausParaRadianos(destino.lat)
+export function distanceKm(origin: Coordinates, target: Coordinates): number {
+  const dLat = toRadians(target.lat - origin.lat)
+  const dLng = toRadians(target.lng - origin.lng)
+  const lat1 = toRadians(origin.lat)
+  const lat2 = toRadians(target.lat)
 
-  const a =
-    Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 
-  return Math.round(RAIO_TERRA_KM * c * 10) / 10
+  return Math.round(EARTH_RADIUS_KM * c * 10) / 10
 }
 
-export function coordenadaDe(regiao: Regiao | undefined | null): Coordenada | null {
-  if (!regiao || typeof regiao.lat !== 'number' || typeof regiao.lng !== 'number') return null
-  return { lat: regiao.lat, lng: regiao.lng }
+export function coordinatesOf(region: Region | undefined | null): Coordinates | null {
+  if (!region || typeof region.lat !== 'number' || typeof region.lng !== 'number') return null
+  return { lat: region.lat, lng: region.lng }
 }
 
 /**
- * Anota cada equipe com a distância até a origem e ordena da mais próxima para
- * a mais distante. Equipes sem coordenada cadastrada não são descartadas: vão
- * para o fim da lista com `distanciaKm: null`.
+ * Annotates each team with its distance from the origin and sorts from nearest
+ * to farthest. Teams without coordinates on file are not dropped: they go to
+ * the end of the list with `distanceKm: null`.
  */
-export function ordenarPorProximidade(
-  equipes: Equipe[],
-  origem: Coordenada | null,
-): EquipeComDistancia[] {
-  const anotadas: EquipeComDistancia[] = equipes.map((equipe) => {
-    const destino = coordenadaDe(equipe.regiao)
+export function sortByProximity(teams: Team[], origin: Coordinates | null): TeamWithDistance[] {
+  const annotated: TeamWithDistance[] = teams.map((team) => {
+    const target = coordinatesOf(team.region)
     return {
-      equipe,
-      distanciaKm: origem && destino ? distanciaKm(origem, destino) : null,
+      team,
+      distanceKm: origin && target ? distanceKm(origin, target) : null,
     }
   })
 
-  if (!origem) return anotadas
+  if (!origin) return annotated
 
-  return anotadas.sort((a, b) => {
-    if (a.distanciaKm === null && b.distanciaKm === null) {
-      return a.equipe.nome.localeCompare(b.equipe.nome, 'pt-BR')
+  return annotated.sort((a, b) => {
+    if (a.distanceKm === null && b.distanceKm === null) {
+      return a.team.name.localeCompare(b.team.name, 'en')
     }
-    if (a.distanciaKm === null) return 1
-    if (b.distanciaKm === null) return -1
-    if (a.distanciaKm !== b.distanciaKm) return a.distanciaKm - b.distanciaKm
-    return a.equipe.nome.localeCompare(b.equipe.nome, 'pt-BR')
+    if (a.distanceKm === null) return 1
+    if (b.distanceKm === null) return -1
+    if (a.distanceKm !== b.distanceKm) return a.distanceKm - b.distanceKm
+    return a.team.name.localeCompare(b.team.name, 'en')
   })
 }
 
 /**
- * Aplica o raio de busca. Equipes sem coordenada são mantidas — cortá-las
- * esconderia oponentes válidos por falta de cadastro, não por distância.
+ * Applies the search radius. Teams without coordinates are kept — dropping them
+ * would hide valid opponents because of missing data, not because of distance.
  */
-export function dentroDoRaio(itens: EquipeComDistancia[], raioKm: number): EquipeComDistancia[] {
-  if (!raioKm) return itens
-  return itens.filter((item) => item.distanciaKm === null || item.distanciaKm <= raioKm)
+export function withinRadius(items: TeamWithDistance[], radiusKm: number): TeamWithDistance[] {
+  if (!radiusKm) return items
+  return items.filter((item) => item.distanceKm === null || item.distanceKm <= radiusKm)
 }
 
-export function formatarDistancia(distanciaKm: number | null): string {
-  if (distanciaKm === null) return 'distância não informada'
-  if (distanciaKm < 1) return `${Math.round(distanciaKm * 1000)} m`
-  return `${distanciaKm.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`
+export function formatDistance(distanceInKm: number | null): string {
+  if (distanceInKm === null) return 'distance not provided'
+  if (distanceInKm < 1) return `${Math.round(distanceInKm * 1000)} m`
+  return `${distanceInKm.toLocaleString('en-US', { maximumFractionDigits: 1 })} km`
 }

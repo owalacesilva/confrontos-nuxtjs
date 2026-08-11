@@ -1,11 +1,11 @@
 <template>
-  <main class="tela-auth">
+  <main class="auth-screen">
     <slot />
   </main>
 </template>
 
 <style scoped>
-.tela-auth {
+.auth-screen {
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -14,6 +14,6 @@
   background:
     radial-gradient(circle at 15% 20%, rgba(255, 111, 0, 0.18), transparent 45%),
     radial-gradient(circle at 85% 80%, rgba(30, 91, 198, 0.28), transparent 50%),
-    var(--cor-primaria-escura);
+    var(--primary-dark);
 }
 </style>

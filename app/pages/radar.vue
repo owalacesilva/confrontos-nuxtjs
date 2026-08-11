@@ -1,124 +1,124 @@
 <script setup lang="ts">
-import { dentroDoRaio, ordenarPorProximidade } from '~/utils/geo'
-import { filtrarEquipes, filtroParaQuery, queryParaFiltro } from '~/utils/radar'
-import type { Equipe, FiltroRadar } from '~/types'
+import { sortByProximity, withinRadius } from '~/utils/geo'
+import { filterTeams, filterToQuery, queryToFilter } from '~/utils/radar'
+import type { RadarFilter, Team } from '~/types'
 
-useSeoMeta({ title: 'Buscar Oponentes' })
+useSeoMeta({ title: 'Find Opponents' })
 
 const route = useRoute()
 const router = useRouter()
 
-const { equipes } = useEquipes()
-const { equipeAtiva } = useEquipeAtiva()
-const { origem } = useGeolocalizacao()
+const { teams } = useTeams()
+const { activeTeam } = useActiveTeam()
+const { origin } = useGeolocation()
 
-/** Filtro nasce da query string: link de busca é compartilhável e restaurável. */
-const filtro = ref<FiltroRadar>(queryParaFiltro(route.query))
-const buscaAplicada = ref(filtro.value.busca)
-const carregando = ref(true)
-const porPagina = 12
-const visiveis = ref(porPagina)
+/** The filter is born from the query string: a search link is shareable and restorable. */
+const filter = ref<RadarFilter>(queryToFilter(route.query))
+const appliedSearch = ref(filter.value.search)
+const loading = ref(true)
+const perPage = 12
+const visible = ref(perPage)
 
-let temporizador: ReturnType<typeof setTimeout> | null = null
+let timer: ReturnType<typeof setTimeout> | null = null
 
-// Debounce só do texto: os selects aplicam na hora.
+// Debounce only the free-text field: the selects apply immediately.
 watch(
-  () => filtro.value.busca,
-  (valor) => {
-    if (temporizador) clearTimeout(temporizador)
-    temporizador = setTimeout(() => {
-      buscaAplicada.value = valor
+  () => filter.value.search,
+  (value) => {
+    if (timer) clearTimeout(timer)
+    timer = setTimeout(() => {
+      appliedSearch.value = value
     }, 250)
   },
 )
 
 watch(
-  filtro,
-  (valor) => {
-    visiveis.value = porPagina
-    router.replace({ query: filtroParaQuery(valor) })
+  filter,
+  (value) => {
+    visible.value = perPage
+    router.replace({ query: filterToQuery(value) })
   },
   { deep: true },
 )
 
 onMounted(() => {
-  // Primeiro render mostra esqueleto: é onde entraria a chamada de API.
+  // The first render shows a skeleton: this is where an API call would go.
   setTimeout(() => {
-    carregando.value = false
+    loading.value = false
   }, 220)
 })
 
 onBeforeUnmount(() => {
-  if (temporizador) clearTimeout(temporizador)
+  if (timer) clearTimeout(timer)
 })
 
-/** A equipe em administração não aparece como oponente de si mesma. */
-const candidatas = computed<Equipe[]>(() =>
-  equipes.value.filter((equipe) => equipe.id !== equipeAtiva.value?.id),
+/** The team being managed never shows up as its own opponent. */
+const candidates = computed<Team[]>(() =>
+  teams.value.filter((team) => team.id !== activeTeam.value?.id),
 )
 
-const resultado = computed(() => {
-  const filtradas = filtrarEquipes(candidatas.value, { ...filtro.value, busca: buscaAplicada.value })
-  return dentroDoRaio(ordenarPorProximidade(filtradas, origem.value), filtro.value.raioKm)
+const results = computed(() => {
+  const filtered = filterTeams(candidates.value, { ...filter.value, search: appliedSearch.value })
+  return withinRadius(sortByProximity(filtered, origin.value), filter.value.radiusKm)
 })
 
-const lista = computed(() => resultado.value.slice(0, visiveis.value))
-const restantes = computed(() => Math.max(0, resultado.value.length - visiveis.value))
+const page = computed(() => results.value.slice(0, visible.value))
+const remaining = computed(() => Math.max(0, results.value.length - visible.value))
 
-const oponente = ref<Equipe | null>(null)
-const desafioAberto = ref(false)
+const opponent = ref<Team | null>(null)
+const challengeOpen = ref(false)
 
-function desafiar(equipe: Equipe): void {
-  oponente.value = equipe
-  desafioAberto.value = true
+function challenge(team: Team): void {
+  opponent.value = team
+  challengeOpen.value = true
 }
 </script>
 
 <template>
   <div>
-    <div class="cabecalho-pagina">
+    <div class="page-header">
       <div>
-        <h1>Buscar Oponentes</h1>
-        <p>Radar de equipes associadas: encontre times da sua região e marque um amistoso.</p>
+        <h1>Find Opponents</h1>
+        <p>Radar of member teams: find clubs in your area and set up a friendly.</p>
       </div>
     </div>
 
-    <FiltrosRadar v-model="filtro" :total="resultado.length" />
+    <RadarFilters v-model="filter" :total="results.length" />
 
-    <div v-if="carregando" class="row" style="margin-top: 18px">
+    <div v-if="loading" class="row" style="margin-top: 18px">
       <div v-for="i in 6" :key="i" class="col s12 m6 l4">
-        <div class="esqueleto" style="height: 210px" />
+        <div class="skeleton" style="height: 210px" />
       </div>
     </div>
 
     <template v-else>
-      <EstadoVazio
-        v-if="resultado.length === 0"
-        icone="travel_explore"
-        titulo="Nenhuma equipe encontrada"
-        descricao="Tente ampliar a busca: remova o raio, troque a cidade ou limpe os filtros de categoria e tipo de equipe."
+      <EmptyState
+        v-if="results.length === 0"
+        icon="travel_explore"
+        title="No team found"
+        description="Try widening the search: drop the radius, change the city, or clear the category and style filters."
       />
 
       <div v-else class="row" style="margin-top: 18px">
-        <div v-for="item in lista" :key="item.equipe.id" class="col s12 m6 l4">
-          <CardEquipe :equipe="item.equipe" :distancia-km="item.distanciaKm">
-            <template #acoes>
-              <button type="button" class="btn-flat" data-cy="btn-desafiar" @click="desafiar(item.equipe)">
-                <i class="material-icons left" aria-hidden="true">sports_kabaddi</i>Desafiar
+        <div v-for="item in page" :key="item.team.id" class="col s12 m6 l4">
+          <TeamCard :team="item.team" :distance-km="item.distanceKm">
+            <template #actions>
+              <button type="button" class="btn-flat" data-cy="challenge-team" @click="challenge(item.team)">
+                <i class="material-icons left" aria-hidden="true">sports_kabaddi</i>Challenge
               </button>
-              <NuxtLink :to="`/times/${item.equipe.id}`" class="btn-flat">Ver perfil</NuxtLink>
+              <NuxtLink :to="`/teams/${item.team.id}`" class="btn-flat">View profile</NuxtLink>
             </template>
-          </CardEquipe>
+          </TeamCard>
         </div>
       </div>
 
-      <div v-if="restantes > 0" style="text-align: center; margin-top: 8px">
-        <button type="button" class="btn-flat" @click="visiveis += porPagina">
-          Carregar mais ({{ restantes }} {{ restantes === 1 ? 'equipe' : 'equipes' }})
+      <div v-if="remaining > 0" style="text-align: center; margin-top: 8px">
+        <button type="button" class="btn-flat" @click="visible += perPage">
+          Load more ({{ remaining }} {{ remaining === 1 ? 'team' : 'teams' }})
         </button>
       </div>
     </template>
 
-    <ModalDesafio v-model:aberto="desafioAberto" :oponente="oponente" />
+    <ChallengeModal v-model:open="challengeOpen" :opponent="opponent" />
   </div>
 </template>

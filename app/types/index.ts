@@ -1,216 +1,217 @@
 /**
- * Contrato de domínio do Confrontos.
+ * Domain contract for Confrontos.
  *
- * É este o formato que um backend futuro precisa devolver: a camada de dados
- * (app/data/db.ts) hoje serve fixtures em memória, mas nenhum componente sabe
- * disso — todos consomem os composables tipados por estas interfaces.
+ * This is the shape a future backend has to return: the data layer
+ * (app/data/db.ts) currently serves in-memory fixtures, but no component knows
+ * that — they all consume the composables typed by these interfaces.
  */
 
-export type Modalidade = 'futebol' | 'volei' | 'basquete'
+export type Sport = 'soccer' | 'volleyball' | 'basketball'
 
-export type Sexo = 'masculino' | 'feminino' | 'misto'
+export type Gender = 'male' | 'female' | 'mixed'
 
-export type Categoria = 'sub-15' | 'sub-17' | 'sub-20' | 'adulto' | 'master'
+export type Category = 'u15' | 'u17' | 'u20' | 'adult' | 'masters'
 
-/** Estilo/tipo de equipe, usado como filtro no radar de oponentes. */
-export type Estilo = 'competitivo' | 'recreativo' | 'formacao' | 'veteranos'
+/** Team style, used as a filter in the opponent radar. */
+export type Style = 'competitive' | 'recreational' | 'development' | 'veterans'
 
-export type StatusConfronto = 'agendado' | 'ao_vivo' | 'encerrado'
+export type MatchStatus = 'scheduled' | 'live' | 'finished'
 
-export type TipoConfronto = 'oficial' | 'amistoso'
+export type MatchKind = 'official' | 'friendly'
 
-export type StatusDesafio = 'pendente' | 'aceito' | 'recusado' | 'cancelado'
+export type ChallengeStatus = 'pending' | 'accepted' | 'declined' | 'canceled'
 
-export type Resultado = 'V' | 'E' | 'D'
+/** Win, draw or loss. */
+export type Outcome = 'W' | 'D' | 'L'
 
-export interface Regiao {
-  bairro: string
-  cidade: string
-  uf: string
-  /** Coordenadas aproximadas do bairro; ausentes quando o cartola não informou. */
+export interface Region {
+  neighborhood: string
+  city: string
+  state: string
+  /** Approximate neighborhood coordinates; absent when the manager left them out. */
   lat?: number
   lng?: number
 }
 
-/** Estádio ou ginásio de mando de jogos. */
-export interface Local {
+/** Stadium or arena where a team plays its home games. */
+export interface Venue {
   id: string
-  nome: string
-  endereco: string
-  regiao: Regiao
+  name: string
+  address: string
+  region: Region
 }
 
-export interface Cartola {
+export interface Manager {
   id: string
   username: string
-  /** Só existe porque a autenticação é simulada por fixtures. */
-  senha: string
-  nome: string
-  desde: string
+  /** Only exists because authentication is simulated with fixtures. */
+  password: string
+  name: string
+  memberSince: string
 }
 
-export interface Atleta {
+export interface Athlete {
   id: string
-  /** `null` quando o atleta está sem clube (agente livre). */
-  equipeId: string | null
-  nome: string
-  posicao: string
-  numero: number
-  nascimento: string
+  /** `null` when the athlete is a free agent. */
+  teamId: string | null
+  name: string
+  position: string
+  number: number
+  birthDate: string
 }
 
-export interface CoresEquipe {
-  primaria: string
-  secundaria: string
+export interface TeamColors {
+  primary: string
+  secondary: string
 }
 
-export interface Equipe {
+export interface Team {
   id: string
-  nome: string
-  /** Data URI do brasão enviado pelo cartola; `null` usa o brasão gerado das cores. */
-  brasaoUrl: string | null
-  cores: CoresEquipe
-  fundacao: string
-  cartolaId: string
-  modalidade: Modalidade
-  sexo: Sexo
-  categoria: Categoria
-  estilo: Estilo
-  regiao: Regiao
-  localId: string | null
+  name: string
+  /** Data URI of the crest uploaded by the manager; `null` falls back to the generated crest. */
+  crestUrl: string | null
+  colors: TeamColors
+  foundedOn: string
+  managerId: string
+  sport: Sport
+  gender: Gender
+  category: Category
+  style: Style
+  region: Region
+  venueId: string | null
 }
 
-/** Payload de criação/edição de equipe (o id é atribuído pela camada de dados). */
-export type EquipeInput = Omit<Equipe, 'id' | 'cartolaId'>
+/** Payload for creating/updating a team (the id is assigned by the data layer). */
+export type TeamInput = Omit<Team, 'id' | 'managerId'>
 
-export interface Placar {
-  mandante: number
-  visitante: number
+export interface Score {
+  home: number
+  away: number
 }
 
-export interface Confronto {
+export interface Match {
   id: string
-  modalidade: Modalidade
-  tipo: TipoConfronto
-  competicaoId: string | null
-  rodada: number | null
-  mandanteId: string
-  visitanteId: string
-  data: string
-  localId: string | null
-  status: StatusConfronto
-  /** `null` enquanto o confronto não começou. */
-  placar: Placar | null
+  sport: Sport
+  kind: MatchKind
+  competitionId: string | null
+  round: number | null
+  homeId: string
+  awayId: string
+  date: string
+  venueId: string | null
+  status: MatchStatus
+  /** `null` while the match has not started. */
+  score: Score | null
 }
 
-export interface Desafio {
+export interface Challenge {
   id: string
-  desafianteId: string
-  desafiadoId: string
-  data: string
-  localId: string | null
-  mensagem: string
-  status: StatusDesafio
-  /** Motivo da recusa, quando informado. */
-  motivo: string | null
-  criadoEm: string
-  /** Confronto amistoso gerado no aceite. */
-  confrontoId: string | null
+  challengerId: string
+  challengedId: string
+  date: string
+  venueId: string | null
+  message: string
+  status: ChallengeStatus
+  /** Reason for declining, when provided. */
+  reason: string | null
+  createdAt: string
+  /** Friendly match created when the challenge is accepted. */
+  matchId: string | null
 }
 
-export interface Avaliacao {
+export interface Review {
   id: string
-  /** Equipe avaliada. */
-  equipeId: string
-  autorCartolaId: string
-  /** Equipe do autor no confronto que dá direito à avaliação. */
-  autorEquipeId: string
-  confrontoId: string
-  /** 1 a 5. */
-  nota: number
-  comentario: string
-  criadoEm: string
-  denunciada: boolean
+  /** Team being reviewed. */
+  teamId: string
+  authorManagerId: string
+  /** The author's team in the match that grants the right to review. */
+  authorTeamId: string
+  matchId: string
+  /** 1 to 5. */
+  rating: number
+  comment: string
+  createdAt: string
+  flagged: boolean
 }
 
-export interface Competicao {
+export interface Competition {
   id: string
-  nome: string
-  modalidade: Modalidade
-  temporada: number
-  rodadaAtual: number
-  totalRodadas: number
-  equipeIds: string[]
+  name: string
+  sport: Sport
+  season: number
+  currentRound: number
+  totalRounds: number
+  teamIds: string[]
 }
 
-export interface LinhaClassificacao {
-  equipeId: string
-  posicao: number
-  pontos: number
-  jogos: number
-  vitorias: number
-  empates: number
-  derrotas: number
-  marcados: number
-  sofridos: number
-  saldo: number
-  /** Percentual de 0 a 100 sobre o total de pontos disputáveis. */
-  aproveitamento: number
+export interface StandingsRow {
+  teamId: string
+  position: number
+  points: number
+  played: number
+  wins: number
+  draws: number
+  losses: number
+  scored: number
+  conceded: number
+  difference: number
+  /** Percentage from 0 to 100 of the points available. */
+  pointsPercentage: number
 }
 
-/** Resumo de um confronto já encerrado, do ponto de vista de uma equipe. */
-export interface DestaqueConfronto {
-  confrontoId: string
-  adversarioId: string
-  marcados: number
-  sofridos: number
-  saldo: number
-  data: string
-  emCasa: boolean
+/** Summary of a finished match from one team's point of view. */
+export interface MatchHighlight {
+  matchId: string
+  opponentId: string
+  scored: number
+  conceded: number
+  difference: number
+  date: string
+  atHome: boolean
 }
 
-export interface EstatisticasEquipe {
-  jogos: number
-  vitorias: number
-  empates: number
-  derrotas: number
-  marcados: number
-  sofridos: number
-  saldo: number
-  aproveitamento: number
-  /** Resultados dos últimos confrontos, do mais recente para o mais antigo. */
-  serie: Resultado[]
-  maioresVitorias: DestaqueConfronto[]
-  pioresDerrotas: DestaqueConfronto[]
+export interface TeamStats {
+  played: number
+  wins: number
+  draws: number
+  losses: number
+  scored: number
+  conceded: number
+  difference: number
+  pointsPercentage: number
+  /** Outcomes of the latest matches, most recent first. */
+  form: Outcome[]
+  biggestWins: MatchHighlight[]
+  worstLosses: MatchHighlight[]
 }
 
-/** Posição no ranking geral da modalidade. */
-export interface PosicaoRanking {
-  posicao: number | null
+/** Position in the overall ranking for a sport. */
+export interface RankingPosition {
+  position: number | null
   total: number
 }
 
-export interface FiltroRadar {
-  modalidade: Modalidade | ''
-  busca: string
-  bairro: string
-  cidade: string
-  uf: string
-  estilo: Estilo | ''
-  categoria: Categoria | ''
-  sexo: Sexo | ''
-  /** Raio em km a partir da origem; `0` = sem limite. */
-  raioKm: number
+export interface RadarFilter {
+  sport: Sport | ''
+  search: string
+  neighborhood: string
+  city: string
+  state: string
+  style: Style | ''
+  category: Category | ''
+  gender: Gender | ''
+  /** Radius in km from the origin; `0` means no limit. */
+  radiusKm: number
 }
 
-export interface Coordenada {
+export interface Coordinates {
   lat: number
   lng: number
 }
 
-/** Equipe enriquecida com a distância até a origem da busca. */
-export interface EquipeComDistancia {
-  equipe: Equipe
-  /** `null` quando a equipe não tem coordenadas cadastradas. */
-  distanciaKm: number | null
+/** A team enriched with its distance from the search origin. */
+export interface TeamWithDistance {
+  team: Team
+  /** `null` when the team has no coordinates on file. */
+  distanceKm: number | null
 }

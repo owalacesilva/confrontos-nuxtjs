@@ -1,624 +1,624 @@
 # Backlog — Confrontos
 
-Backlog derivado da descrição do produto (fantasy game multiesportivo com gestão
-multiequipes e matchmaking regional). Cada bloco abaixo é uma issue pronta para o
-GitHub: título, labels, milestone, escopo e critérios de aceite.
+Backlog derived from the product description (a multi-sport fantasy game with
+multi-team management and regional matchmaking). Each block below is an issue
+ready for GitHub: title, labels, milestone, scope and acceptance criteria.
 
-> **Status:** os 24 itens já estão implementados no repositório.
-> Veja [`IMPLEMENTACAO.md`](IMPLEMENTACAO.md) para o mapa item → código → teste.
-> Este documento segue valendo como registro do escopo e dos critérios de aceite.
+> **Status:** all 24 items are already implemented in this repository.
+> See [`IMPLEMENTATION.md`](IMPLEMENTATION.md) for the item → code → test map.
+> This document still stands as the record of scope and acceptance criteria.
 
-- **Criar automaticamente:** `./scripts/create-github-issues.sh` (roda em modo
-  _dry-run_ por padrão; `--create` publica de verdade).
-- **Criar manualmente:** copie o corpo de cada bloco para uma nova issue.
+- **Create them automatically:** `./scripts/create-github-issues.sh` (dry-run by
+  default; `--create` actually publishes).
+- **Create them by hand:** copy each block's body into a new issue.
 
-## Premissas
+## Assumptions
 
-1. **Não há backend.** O repositório é um scaffold Nuxt 4 (`app/`) com Jest e
-   Cypress. `CONF-03` cria a camada de domínio + fixtures em memória para que a
-   UI evolua sem depender de API; a troca por um backend real é trabalho futuro
-   e não está neste backlog.
-2. **MaterializeCSS** é o design system definido pelo produto. A recomendação é
-   `@materializecss/materialize` v2 (fork mantido pela comunidade, sem jQuery),
-   já que o `materialize-css` v1 está descontinuado e exige jQuery.
-3. **Componentes JS do Materialize precisam de inicialização client-side**
-   (`onMounted` / `<ClientOnly>`), porque o Nuxt renderiza no servidor por padrão.
-4. **Toda issue de UI entrega teste.** Componente/página nova → teste Jest;
-   fluxo de usuário → spec Cypress.
-5. Os três esportes (Futebol, Vôlei, Basquete) são **dados**, não código
-   duplicado: modalidade é sempre parâmetro de filtro, ranking e classificação.
+1. **There is no backend.** The repository is a Nuxt 4 scaffold (`app/`) with
+   Jest and Cypress. `CONF-03` creates the domain layer plus in-memory fixtures
+   so the UI can evolve without an API; swapping in a real backend is future
+   work and is not part of this backlog.
+2. **MaterializeCSS** is the design system defined by the product. The
+   recommendation is `@materializecss/materialize` v2 (community-maintained fork,
+   no jQuery), since `materialize-css` v1 is discontinued and requires jQuery.
+3. **Materialize JS components need client-side initialization**
+   (`onMounted` / `<ClientOnly>`), because Nuxt renders on the server by default.
+4. **Every UI item ships a test.** A new component/page → a Jest test; a user
+   flow → a Cypress spec.
+5. The three sports (soccer, volleyball, basketball) are **data, not duplicated
+   code**: the sport is always a parameter of filtering, ranking and standings.
 
 ## Milestones
 
-| Slug | Título | Objetivo |
+| Slug | Title | Goal |
 |---|---|---|
-| M1 | Fundação de UI | Materialize, layout, navbar e camada de domínio |
-| M2 | Autenticação e Acesso | Login, sessão e rotas protegidas |
-| M3 | Gestão Multiequipes | Painel do cartola, cadastro e troca de equipe |
-| M4 | Radar e Matchmaking Regional | Busca de oponentes e desafios |
-| M5 | Perfil do Clube | Vitrine pública, elenco, estatísticas e reputação |
-| M6 | Central de Competições | Rodadas, resultados e classificação |
-| M7 | Qualidade e CI | Pipeline, E2E dos fluxos críticos, a11y |
+| M1 | UI Foundation | Materialize, layout, navbar and domain layer |
+| M2 | Access and Authentication | Login, session and protected routes |
+| M3 | Multi-Team Management | Manager dashboard, registration and team switching |
+| M4 | Radar and Regional Matchmaking | Opponent search and challenges |
+| M5 | Club Profile | Public showcase, roster, statistics and reputation |
+| M6 | Competition Center | Rounds, live scores and standings |
+| M7 | Quality and CI | Pipeline, E2E of critical flows, accessibility |
 
 ## Labels
 
-| Label | Uso |
+| Label | Use |
 |---|---|
-| `P0` | Bloqueia o resto do backlog |
-| `P1` | Necessário para o produto fazer sentido |
-| `P2` | Incremento de valor, pode esperar |
-| `infra` | Build, dependências, tipos, CI |
-| `ui` | Layout, componentes, estilo |
-| `auth` | Login e sessão |
-| `teams` | Multiequipes e cadastro |
-| `matchmaking` | Radar, filtros, desafios |
-| `club-profile` | Página do clube |
-| `competitions` | Rodadas e classificação |
-| `test` | Testes automatizados |
+| `P0` | Blocks the rest of the backlog |
+| `P1` | Required for the product to make sense |
+| `P2` | Adds value, can wait |
+| `infra` | Build, dependencies, types, CI |
+| `ui` | Layout, components, styling |
+| `auth` | Login and session |
+| `teams` | Multi-team management and registration |
+| `matchmaking` | Radar, filters, challenges |
+| `club-profile` | Club page |
+| `competitions` | Rounds and standings |
+| `test` | Automated tests |
 
-## Ordem sugerida
+## Suggested order
 
-`CONF-01` → `CONF-02` → `CONF-03` desbloqueiam todo o resto. Depois M2 e M3 em
-sequência (a navbar e o dashboard dependem de sessão e de equipe ativa). M4, M5 e
-M6 podem seguir em paralelo. M7 pode começar junto com M2.
+`CONF-01` → `CONF-02` → `CONF-03` unblock everything else. Then M2 and M3 in
+sequence (the navbar and the dashboard depend on the session and on the active
+team). M4, M5 and M6 can run in parallel. M7 can start alongside M2.
 
 ---
 
-## M1 — Fundação de UI
+## M1 — UI Foundation
 
 <!--issue-->
-### CONF-01 · Integrar MaterializeCSS ao projeto Nuxt
+### CONF-01 · Integrate MaterializeCSS into the Nuxt project
 <!--meta labels=infra,ui,P0 milestone=M1-->
 
-**Contexto.** O produto define MaterializeCSS (Material Design) como design
-system, mas o projeto hoje só tem CSS inline na página de boas-vindas.
+**Context.** The product defines MaterializeCSS (Material Design) as its design
+system, but the project currently has only inline CSS on the welcome page.
 
-**Escopo**
-- [ ] Adicionar `@materializecss/materialize` (v2, sem jQuery) como dependência.
-- [ ] Registrar o CSS em `nuxt.config.ts` (`css: [...]`) e a fonte Roboto +
-      Material Icons localmente (sem CDN externo).
-- [ ] Criar `app/plugins/materialize.client.ts` expondo a inicialização dos
-      componentes JS (modal, dropdown, sidenav, select, datepicker).
-- [ ] Criar `app/assets/css/tokens.css` com as variáveis de cor do produto,
-      incluindo uma cor de acento por modalidade (futebol, vôlei, basquete).
-- [ ] Documentar no README como usar componentes que exigem init client-side.
+**Scope**
+- [ ] Add `@materializecss/materialize` (v2, no jQuery) as a dependency.
+- [ ] Register the CSS in `nuxt.config.ts` (`css: [...]`) plus the Roboto font
+      and Material Icons locally (no external CDN).
+- [ ] Create `app/plugins/materialize.client.ts` exposing the initialization of
+      the JS components (modal, dropdown, sidenav, select, datepicker).
+- [ ] Create `app/assets/css/tokens.css` with the product color variables,
+      including an accent color per sport (soccer, volleyball, basketball).
+- [ ] Document in the README how to use components that need client-side init.
 
-**Critérios de aceite**
-- [ ] `pnpm build` e `pnpm dev` sem erros nem warnings novos.
-- [ ] Um card e um botão flutuante (FAB) Materialize renderizam com estilo
-      correto na home, sem flash de conteúdo sem estilo.
-- [ ] Nenhuma requisição a domínio externo em runtime (fonte e ícones servidos
-      pelo próprio app).
-- [ ] Zero erro de hidratação no console em SSR.
+**Acceptance criteria**
+- [ ] `pnpm build` and `pnpm dev` run with no new errors or warnings.
+- [ ] A Materialize card and a floating action button (FAB) render correctly on
+      the home page, with no flash of unstyled content.
+- [ ] No request to an external domain at runtime (font and icons served by the
+      app itself).
+- [ ] Zero hydration errors in the console under SSR.
 
-**Depende de:** —
+**Depends on:** —
 <!--/issue-->
 
 <!--issue-->
-### CONF-02 · Layout global com Top Navbar fixa e navegação principal
+### CONF-02 · Global layout with a fixed top navbar and main navigation
 <!--meta labels=ui,P0 milestone=M1-->
 
-**Contexto.** A navegação é um cabeçalho horizontal fixo no topo, com acesso aos
-módulos principais sem obstruir a área de trabalho.
+**Context.** Navigation is a horizontal header pinned to the top of the screen,
+giving access to every module without covering the work area.
 
-**Escopo**
-- [ ] Criar `app/layouts/default.vue` com navbar fixa (`nav` + `.nav-wrapper`)
-      e área de conteúdo com o offset correto.
-- [ ] Itens: **Painel Geral**, **Meus Times**, **Buscar Oponentes**,
-      **Rodada Atual** — marcando o item ativo pela rota.
-- [ ] Sidenav (menu hambúrguer) para telas estreitas, com os mesmos itens.
-- [ ] Criar `app/layouts/auth.vue` (sem navbar) para telas de login.
-- [ ] Criar as páginas-esqueleto das rotas: `/painel`, `/times`, `/radar`,
-      `/rodada` (conteúdo placeholder, apenas título).
+**Scope**
+- [ ] Create `app/layouts/default.vue` with a fixed navbar (`nav` +
+      `.nav-wrapper`) and a content area with the right offset.
+- [ ] Items: **Dashboard**, **My Teams**, **Find Opponents** and
+      **Current Round** — marking the active item from the route.
+- [ ] Sidenav (hamburger menu) for narrow screens, with the same items.
+- [ ] Create `app/layouts/auth.vue` (no navbar) for the login screen.
+- [ ] Create the skeleton pages for the routes: `/dashboard`, `/teams`,
+      `/radar`, `/round` (placeholder content, title only).
 
-**Critérios de aceite**
-- [ ] A navbar permanece visível ao rolar a página.
-- [ ] O item correspondente à rota atual fica destacado.
-- [ ] Em viewport ≤ 600px a navbar colapsa no sidenav e ele abre/fecha.
-- [ ] Teste Jest do componente de navbar cobrindo o estado ativo por rota.
-- [ ] Spec Cypress navegando pelos quatro itens e conferindo a URL.
+**Acceptance criteria**
+- [ ] The navbar stays visible while the page scrolls.
+- [ ] The item matching the current route is highlighted.
+- [ ] At a viewport of 600px or less the navbar collapses into the sidenav, and
+      the sidenav opens and closes.
+- [ ] Jest test for the navbar component covering the active state per route.
+- [ ] Cypress spec navigating through the four items and checking the URL.
 
-**Depende de:** CONF-01
+**Depends on:** CONF-01
 <!--/issue-->
 
 <!--issue-->
-### CONF-03 · Modelo de domínio e camada de dados com fixtures
+### CONF-03 · Domain model and data layer with fixtures
 <!--meta labels=infra,P0 milestone=M1-->
 
-**Contexto.** Sem backend, toda a UI precisa de uma fonte de dados estável e
-tipada para evoluir. Esta issue define o contrato que o backend futuro terá de
-cumprir.
+**Context.** With no backend, the whole UI needs a stable, typed data source to
+build on. This issue defines the contract a future backend has to fulfill.
 
-**Escopo**
-- [ ] Tipos em `app/types/`: `Cartola`, `Equipe`, `Modalidade`
-      (`futebol|volei|basquete`), `Sexo`, `Categoria`, `Atleta`, `Local`,
-      `Confronto`, `Desafio`, `Avaliacao`, `Rodada`, `Classificacao`, `Regiao`
-      (bairro, cidade, UF, coordenadas).
-- [ ] Fixtures em `app/data/` com volume realista: ≥ 12 equipes cobrindo as três
-      modalidades, ≥ 3 cidades, elencos, confrontos passados e futuros.
-- [ ] Composables de acesso (`useEquipes`, `useCartola`, `useConfrontos`, …) com
-      assinatura assíncrona, para que a troca por `$fetch` não mude os
-      consumidores.
-- [ ] Um único ponto de configuração para alternar entre fixtures e API real.
+**Scope**
+- [ ] Types in `app/types/`: `Manager`, `Team`, `Sport`
+      (`soccer|volleyball|basketball`), `Gender`, `Category`, `Athlete`,
+      `Venue`, `Match`, `Challenge`, `Review`, `Competition`, `StandingsRow`,
+      `Region` (neighborhood, city, state, coordinates).
+- [ ] Fixtures in `app/data/` with realistic volume: 12+ teams covering the
+      three sports, 3+ cities, rosters, past and future matches.
+- [ ] Access composables (`useTeams`, `useAuth`, `useMatches`, …) with an
+      asynchronous signature, so swapping in `$fetch` does not change consumers.
+- [ ] A single configuration point to switch between fixtures and a real API.
 
-**Critérios de aceite**
-- [ ] `pnpm build` passa com `typescript` sem erros.
-- [ ] Nenhum componente importa fixture diretamente — só via composable.
-- [ ] Testes Jest dos composables (filtro por modalidade, busca por id,
-      lista vazia).
+**Acceptance criteria**
+- [ ] `pnpm build` passes with `typescript` reporting no errors.
+- [ ] No component imports a fixture directly — only through a composable.
+- [ ] Jest tests for the composables (filter by sport, find by id, empty list).
 
-**Depende de:** —
+**Depends on:** —
 <!--/issue-->
 
-## M2 — Autenticação e Acesso
+## M2 — Access and Authentication
 
 <!--issue-->
-### CONF-04 · Tela de login do cartola
+### CONF-04 · Manager login screen
 <!--meta labels=auth,ui,P0 milestone=M2-->
 
-**Contexto.** Acesso de usuários credenciados via username e password.
+**Context.** Access for credentialed users via username and password.
 
-**Escopo**
-- [ ] Página `/login` usando o layout `auth`, com card Materialize, inputs
-      flutuantes e identidade visual do Confrontos.
-- [ ] Validação de campos obrigatórios e feedback de erro de credencial.
-- [ ] Estado de carregamento no botão durante o envio.
-- [ ] Link "esqueci minha senha" como placeholder (rota ainda não implementada).
+**Scope**
+- [ ] `/login` page using the `auth` layout, with a Materialize card, floating
+      inputs and the Confrontos visual identity.
+- [ ] Required-field validation and feedback for invalid credentials.
+- [ ] Loading state on the button while the request is in flight.
+- [ ] "Forgot my password" link as a placeholder (route not implemented yet).
 
-**Critérios de aceite**
-- [ ] Submit com campos vazios não dispara autenticação e mostra erro por campo.
-- [ ] Credencial inválida exibe mensagem sem limpar o username digitado.
-- [ ] Credencial válida (fixture) redireciona para `/painel`.
-- [ ] Teste Jest da validação; spec Cypress do fluxo de sucesso e de falha.
+**Acceptance criteria**
+- [ ] Submitting with empty fields does not trigger authentication and shows a
+      per-field error.
+- [ ] Invalid credentials show a message without clearing the typed username.
+- [ ] Valid credentials (fixture) redirect to `/dashboard`.
+- [ ] Jest test for the validation; Cypress spec for the success and failure paths.
 
-**Depende de:** CONF-02, CONF-03
+**Depends on:** CONF-02, CONF-03
 <!--/issue-->
 
 <!--issue-->
-### CONF-05 · Sessão do cartola, rotas protegidas e logout
+### CONF-05 · Manager session, protected routes and sign out
 <!--meta labels=auth,P0 milestone=M2-->
 
-**Escopo**
-- [ ] Composable `useAuth` com estado do cartola logado, `login()`, `logout()`
-      e persistência da sessão entre recarregamentos.
-- [ ] Middleware global protegendo todas as rotas exceto `/login`, com
-      redirecionamento que preserva o destino original.
-- [ ] Menu de conta na navbar (avatar → nome do cartola → Sair).
+**Scope**
+- [ ] `useAuth` composable holding the signed-in manager, with `signIn()`,
+      `signOut()` and session persistence across reloads.
+- [ ] Global middleware protecting every route except `/login`, redirecting in a
+      way that preserves the original destination.
+- [ ] Account menu in the navbar (avatar → manager name → Sign out).
 
-**Critérios de aceite**
-- [ ] Acessar `/painel` sem sessão redireciona para `/login` e, após entrar,
-      leva ao `/painel` pretendido.
-- [ ] Recarregar a página mantém a sessão.
-- [ ] Logout limpa a sessão e bloqueia o botão "voltar" do navegador de
-      reexibir conteúdo protegido.
-- [ ] Spec Cypress cobrindo redirecionamento, persistência e logout.
+**Acceptance criteria**
+- [ ] Visiting `/dashboard` with no session redirects to `/login` and, after
+      signing in, lands on the intended `/dashboard`.
+- [ ] Reloading the page keeps the session.
+- [ ] Signing out clears the session and stops the browser back button from
+      showing protected content again.
+- [ ] Cypress spec covering redirect, persistence and sign out.
 
-**Depende de:** CONF-04
+**Depends on:** CONF-04
 <!--/issue-->
 
-## M3 — Gestão Multiequipes
+## M3 — Multi-Team Management
 
 <!--issue-->
-### CONF-06 · Painel do cartola com as equipes do usuário
+### CONF-06 · Manager dashboard listing the user's teams
 <!--meta labels=teams,ui,P0 milestone=M3-->
 
-**Contexto.** O diferencial do produto: uma conta administra várias equipes de
-esportes diferentes. O painel é o ponto central dessa multigestão.
+**Context.** The product differentiator: one account manages several teams
+across different sports. The dashboard is the hub of that multi-team management.
 
-**Escopo**
-- [ ] Página `/painel` listando as equipes do cartola em cards com brasão, nome,
-      modalidade, categoria/sexo e região.
-- [ ] Cada card resume: posição no ranking da modalidade, próximo confronto e
-      desafios pendentes.
-- [ ] Agrupamento ou filtro por modalidade quando o cartola tem times em mais de
-      um esporte.
-- [ ] Estado vazio com FAB/CTA para "Criar minha primeira equipe".
+**Scope**
+- [ ] `/dashboard` page listing the manager's teams as cards with crest, name,
+      sport, category/division and region.
+- [ ] Each card summarizes: position in the sport ranking, next match and
+      pending challenges.
+- [ ] Grouping or filtering by sport when the manager has teams in more than one.
+- [ ] Empty state with a FAB/CTA to "Create my first team".
 
-**Critérios de aceite**
-- [ ] Cartola com times em três modalidades vê os três, visualmente distintos
-      pela cor de acento da modalidade.
-- [ ] Cartola sem equipes vê o estado vazio, não uma lista em branco.
-- [ ] Clicar num card abre o perfil daquele clube.
-- [ ] Teste Jest com fixtures de 0, 1 e N equipes.
+**Acceptance criteria**
+- [ ] A manager with teams in three sports sees all three, visually
+      distinguished by the sport accent color.
+- [ ] A manager with no teams sees the empty state, not a blank list.
+- [ ] Clicking a card opens that club's profile.
+- [ ] Jest test with fixtures of 0, 1 and N teams.
 
-**Depende de:** CONF-05
+**Depends on:** CONF-05
 <!--/issue-->
 
 <!--issue-->
-### CONF-07 · Seletor de equipe ativa na navbar
+### CONF-07 · Active-team selector in the navbar
 <!--meta labels=teams,ui,P1 milestone=M3-->
 
-**Contexto.** A alternância entre equipes precisa ser fluida: o resto do app
-(rodada, desafios, elenco) reage à equipe em administração.
+**Context.** Switching between teams has to be fluid: the rest of the app
+(round, challenges, roster) reacts to the team being managed.
 
-**Escopo**
-- [ ] Dropdown Materialize na navbar com as equipes do cartola (brasão + nome +
-      modalidade).
-- [ ] Composable `useEquipeAtiva` com persistência da escolha.
-- [ ] Páginas dependentes de contexto (`/rodada`, desafios) passam a refletir a
-      equipe ativa.
+**Scope**
+- [ ] Materialize dropdown in the navbar with the manager's teams (crest + name
+      + sport).
+- [ ] `useActiveTeam` composable persisting the choice.
+- [ ] Context-dependent pages (`/round`, challenges) start reflecting the active
+      team.
 
-**Critérios de aceite**
-- [ ] Trocar de equipe atualiza `/rodada` sem recarregar a página inteira.
-- [ ] A equipe ativa sobrevive a recarregamento e a navegação direta por URL.
-- [ ] Cartola com uma única equipe não vê seletor redundante (ou vê desabilitado).
-- [ ] Teste Jest da persistência e da reatividade dos consumidores.
+**Acceptance criteria**
+- [ ] Switching teams updates `/round` without a full page reload.
+- [ ] The active team survives a reload and direct URL navigation.
+- [ ] A manager with a single team does not see a redundant selector (or sees it
+      disabled).
+- [ ] Jest test for the persistence and for consumer reactivity.
 
-**Depende de:** CONF-06
+**Depends on:** CONF-06
 <!--/issue-->
 
 <!--issue-->
-### CONF-08 · Cadastro e edição de equipe
+### CONF-08 · Team registration and editing
 <!--meta labels=teams,ui,P0 milestone=M3-->
 
-**Escopo**
-- [ ] Formulário em etapas em `/times/nova` (e reuso em `/times/:id/editar`):
-      1. **Identidade** — nome oficial, brasão (upload/preview), cores oficiais,
-         data de fundação.
-      2. **Segmentação** — modalidade, sexo, categoria, tipo/estilo de jogo.
-      3. **Região** — bairro, cidade, UF.
-      4. **Mando de jogo** — estádio/ginásio (nome e endereço).
-- [ ] Validação por etapa, com navegação para frente e para trás sem perder dados.
-- [ ] Preview do card do clube antes de confirmar.
-- [ ] Limites de upload do brasão (formato e tamanho) com mensagem clara.
+**Scope**
+- [ ] Multi-step form at `/teams/new` (reused at `/teams/:id/edit`):
+      1. **Identity** — official name, crest (upload/preview), official colors,
+         founding date.
+      2. **Segmentation** — sport, division, category, team style.
+      3. **Region** — neighborhood, city, state.
+      4. **Home ground** — stadium/arena (name and address).
+- [ ] Per-step validation, with forward and backward navigation that never loses
+      data.
+- [ ] Preview of the club card before confirming.
+- [ ] Crest upload limits (format and size) with a clear message.
 
-**Critérios de aceite**
-- [ ] Não é possível avançar de etapa com campo obrigatório inválido.
-- [ ] Voltar uma etapa preserva o que já foi preenchido.
-- [ ] Ao concluir, a equipe aparece no `/painel` e no radar de equipes.
-- [ ] Edição carrega os valores atuais e só persiste ao confirmar.
-- [ ] Teste Jest da validação por etapa; spec Cypress do cadastro completo.
+**Acceptance criteria**
+- [ ] It is impossible to advance a step with an invalid required field.
+- [ ] Going back one step preserves what was already filled in.
+- [ ] On completion the team shows up on `/dashboard` and in the opponent radar.
+- [ ] Editing loads the current values and only persists on confirmation.
+- [ ] Jest test for the per-step validation; Cypress spec for the full flow.
 
-**Depende de:** CONF-06
+**Depends on:** CONF-06
 <!--/issue-->
 
-## M4 — Radar e Matchmaking Regional
+## M4 — Radar and Regional Matchmaking
 
 <!--issue-->
-### CONF-09 · Radar de equipes associadas (listagem)
+### CONF-09 · Radar of member teams (listing)
 <!--meta labels=matchmaking,ui,P0 milestone=M4-->
 
-**Escopo**
-- [ ] Página `/radar` listando as equipes da plataforma em cards com brasão,
-      nome, modalidade, região e tipo de equipe.
-- [ ] Paginação ou scroll infinito para listas grandes.
-- [ ] Estados de carregamento (skeleton), lista vazia e erro.
-- [ ] Ação primária no card: **Desafiar**; secundária: ver perfil.
+**Scope**
+- [ ] `/radar` page listing the platform's teams as cards with crest, name,
+      sport, region and team style.
+- [ ] Pagination or infinite scroll for large lists.
+- [ ] Loading (skeleton), empty-list and error states.
+- [ ] Primary action on the card: **Challenge**; secondary: view profile.
 
-**Critérios de aceite**
-- [ ] A própria equipe ativa não aparece como oponente possível.
-- [ ] Card sem brasão cadastrado mostra placeholder, não imagem quebrada.
-- [ ] Lista de 100+ fixtures rola sem travar.
-- [ ] Teste Jest da listagem e do estado vazio.
+**Acceptance criteria**
+- [ ] The active team itself never appears as a possible opponent.
+- [ ] A card with no crest on file shows a placeholder, not a broken image.
+- [ ] A list of 100+ fixtures scrolls without stuttering.
+- [ ] Jest test for the listing and the empty state.
 
-**Depende de:** CONF-03, CONF-02
+**Depends on:** CONF-03, CONF-02
 <!--/issue-->
 
 <!--issue-->
-### CONF-10 · Filtros de busca de oponentes
+### CONF-10 · Opponent search filters
 <!--meta labels=matchmaking,P0 milestone=M4-->
 
-**Escopo**
-- [ ] Filtros: modalidade (futebol/vôlei/basquete), nome, localização (bairro,
-      cidade, UF), tipo/estilo de equipe, categoria e sexo.
-- [ ] Busca por nome com _debounce_; combinação de filtros em `AND`.
-- [ ] Filtros refletidos na query string (URL compartilhável) e restaurados ao
-      abrir o link.
-- [ ] Botão "limpar filtros" e contador de resultados.
+**Scope**
+- [ ] Filters: sport (soccer/volleyball/basketball), name, location
+      (neighborhood, city, state), team style, category and division.
+- [ ] Name search with debounce; filters combine with `AND`.
+- [ ] Filters mirrored into the query string (shareable URL) and restored when
+      the link is opened.
+- [ ] "Clear filters" button and a result counter.
 
-**Critérios de aceite**
-- [ ] Filtrar por modalidade nunca retorna equipe de outro esporte.
-- [ ] Recarregar a página com filtros na URL reproduz exatamente a mesma lista.
-- [ ] Combinação sem resultados mostra estado vazio com sugestão de ampliar a
-      busca.
-- [ ] Testes Jest da função de filtro (casos: acento, caixa, parcial, vazio).
+**Acceptance criteria**
+- [ ] Filtering by sport never returns a team from another sport.
+- [ ] Reloading the page with filters in the URL reproduces exactly the same list.
+- [ ] A combination with no results shows an empty state suggesting a wider search.
+- [ ] Jest tests for the filter function (accents, case, partial, empty).
 
-**Depende de:** CONF-09
+**Depends on:** CONF-09
 <!--/issue-->
 
 <!--issue-->
-### CONF-11 · Ordenação por proximidade via geolocalização
+### CONF-11 · Proximity sorting via geolocation
 <!--meta labels=matchmaking,P1 milestone=M4-->
 
-**Contexto.** A rivalidade local é o coração do matchmaking: o cartola precisa
-achar quem está perto.
+**Context.** Local rivalry is the heart of matchmaking: the manager needs to find
+whoever is nearby.
 
-**Escopo**
-- [ ] Pedir permissão de geolocalização do navegador, com fluxo alternativo
-      manual (escolher cidade/UF) quando negada ou indisponível.
-- [ ] Cálculo de distância (Haversine) entre a região do cartola e das equipes.
-- [ ] Ordenação "mais próximos primeiro" e filtro por raio (ex.: 5/15/50 km).
-- [ ] Exibir a distância no card do oponente.
+**Scope**
+- [ ] Ask for browser geolocation permission, with a manual fallback (pick a
+      city/state) when it is denied or unavailable.
+- [ ] Distance calculation (Haversine) between the manager's region and the
+      teams'.
+- [ ] "Nearest first" sorting and a radius filter (e.g. 5/15/50 km).
+- [ ] Show the distance on the opponent card.
 
-**Critérios de aceite**
-- [ ] Permissão negada não quebra o radar: cai no modo manual com aviso claro.
-- [ ] Equipes sem coordenadas cadastradas aparecem ao final, não são descartadas.
-- [ ] Teste Jest do cálculo de distância com pares de coordenadas conhecidos.
+**Acceptance criteria**
+- [ ] A denied permission does not break the radar: it falls back to the manual
+      mode with a clear notice.
+- [ ] Teams without coordinates on file end up last instead of being discarded.
+- [ ] Jest test for the distance calculation with known coordinate pairs.
 
-**Depende de:** CONF-10
+**Depends on:** CONF-10
 <!--/issue-->
 
 <!--issue-->
-### CONF-12 · Enviar desafio de amistoso
+### CONF-12 · Send a friendly challenge
 <!--meta labels=matchmaking,P1 milestone=M4-->
 
-**Escopo**
-- [ ] Modal de desafio a partir do radar ou do perfil do clube: equipe
-      desafiante (equipe ativa), oponente, data/hora, local de mando e mensagem.
-- [ ] Validação: modalidade e categoria compatíveis, data futura, sem conflito
-      com confronto já agendado.
-- [ ] Confirmação com resumo e feedback (toast Materialize).
-- [ ] O desafio aparece como "pendente" na agenda das duas equipes.
+**Scope**
+- [ ] Challenge modal, from the radar or the club profile: challenging team (the
+      active one), opponent, date/time, venue and message.
+- [ ] Validation: compatible sport and category, future date, no clash with an
+      already scheduled match.
+- [ ] Confirmation with a summary and feedback (Materialize toast).
+- [ ] The challenge shows up as "pending" on both teams' schedules.
 
-**Critérios de aceite**
-- [ ] Desafio entre modalidades diferentes é bloqueado com mensagem explícita.
-- [ ] Data no passado é rejeitada.
-- [ ] Desafio duplicado para o mesmo oponente/data é impedido.
-- [ ] Teste Jest das regras de validação; spec Cypress do envio.
+**Acceptance criteria**
+- [ ] A challenge across different sports is blocked with an explicit message.
+- [ ] A date in the past is rejected.
+- [ ] A duplicate challenge for the same opponent/date is prevented.
+- [ ] Jest test for the validation rules; Cypress spec for sending one.
 
-**Depende de:** CONF-09, CONF-07
+**Depends on:** CONF-09, CONF-07
 <!--/issue-->
 
 <!--issue-->
-### CONF-13 · Caixa de desafios: aceitar e recusar
+### CONF-13 · Challenge inbox: accept and decline
 <!--meta labels=matchmaking,ui,P1 milestone=M4-->
 
-**Escopo**
-- [ ] Página `/desafios` com abas **Recebidos**, **Enviados** e **Histórico**.
-- [ ] Ações aceitar / recusar / cancelar, com contraproposta de data ou local.
-- [ ] Badge de pendências na navbar e no card do painel.
-- [ ] Aceite move o desafio para a agenda de próximas partidas das duas equipes.
+**Scope**
+- [ ] `/challenges` page with **Received**, **Sent** and **History** tabs.
+- [ ] Accept / decline / cancel actions, plus a counterproposal of date or venue.
+- [ ] Pending badge in the navbar and on the dashboard card.
+- [ ] Accepting moves the challenge onto both teams' upcoming matches.
 
-**Critérios de aceite**
-- [ ] Aceitar remove o desafio de "Recebidos" e cria a partida agendada.
-- [ ] Recusar registra o motivo (opcional) e move para o histórico.
-- [ ] O badge de pendências zera quando não há desafios recebidos.
-- [ ] Teste Jest das transições de estado do desafio.
+**Acceptance criteria**
+- [ ] Accepting removes the challenge from "Received" and creates the scheduled
+      match.
+- [ ] Declining records the reason (optional) and moves it to the history.
+- [ ] The pending badge goes to zero when there are no received challenges.
+- [ ] Jest test for the challenge state transitions.
 
-**Depende de:** CONF-12
+**Depends on:** CONF-12
 <!--/issue-->
 
-## M5 — Perfil do Clube
+## M5 — Club Profile
 
 <!--issue-->
-### CONF-14 · Página pública do clube: identidade e segmentação
+### CONF-14 · Public club page: identity and segmentation
 <!--meta labels=club-profile,ui,P0 milestone=M5-->
 
-**Contexto.** A "vitrine" do time, acessível por link e usada na decisão de
-desafiar ou não.
+**Context.** The team's showcase, reachable by link and used to decide whether to
+challenge them.
 
-**Escopo**
-- [ ] Página `/times/:id` com cabeçalho institucional: brasão, nome oficial,
-      cartola responsável, data de fundação, cores oficiais e região.
-- [ ] Bloco de segmentação: modalidade, sexo e categoria.
-- [ ] Local de mando (estádio/ginásio) com nome e endereço.
-- [ ] Organização do conteúdo em abas ou seções: Visão geral, Elenco,
-      Estatísticas, Avaliações, Confrontos.
-- [ ] Meta tags (título, descrição, imagem do brasão) para compartilhamento.
-- [ ] Botão **Desafiar** visível para outros cartolas; botão **Editar** para o
-      dono da equipe.
+**Scope**
+- [ ] `/teams/:id` page with an institutional header: crest, official name,
+      responsible manager, founding date, official colors and region.
+- [ ] Segmentation block: sport, division and category.
+- [ ] Home ground (stadium/arena) with name and address.
+- [ ] Content organized into tabs or sections: Overview, Roster, Statistics,
+      Reviews, Matches.
+- [ ] Meta tags (title, description, crest image) for sharing.
+- [ ] **Challenge** button visible to other managers; **Edit** button for the
+      team owner.
 
-**Critérios de aceite**
-- [ ] As cores oficiais do clube aparecem no cabeçalho sem quebrar contraste de
-      texto.
-- [ ] Id inexistente retorna 404 tratado, não erro de runtime.
-- [ ] Dono vê "Editar" e não vê "Desafiar"; visitante vê o inverso.
-- [ ] Teste Jest da renderização e da regra dono/visitante.
+**Acceptance criteria**
+- [ ] The club's official colors appear in the header without breaking text
+      contrast.
+- [ ] A nonexistent id returns a handled 404, not a runtime error.
+- [ ] The owner sees "Edit" and not "Challenge"; a visitor sees the opposite.
+- [ ] Jest test for the rendering and the owner/visitor rule.
 
-**Depende de:** CONF-03, CONF-02
+**Depends on:** CONF-03, CONF-02
 <!--/issue-->
 
 <!--issue-->
-### CONF-15 · Gestão de elenco
+### CONF-15 · Roster management
 <!--meta labels=club-profile,teams,P1 milestone=M5-->
 
-**Escopo**
-- [ ] Aba Elenco listando os atletas reais vinculados (nome, posição/função,
-      número, foto).
-- [ ] Vincular atleta (busca na base) e desvincular, restrito ao cartola dono.
-- [ ] Agrupamento por posição adequado à modalidade (linha/goleiro no futebol,
-      levantador/oposto no vôlei, armador/pivô no basquete).
-- [ ] Limites de elenco por modalidade validados.
+**Scope**
+- [ ] Roster tab listing the signed athletes (name, position, number, photo).
+- [ ] Sign an athlete (search the base) and release one, restricted to the owner.
+- [ ] Grouping by position appropriate to the sport (goalkeeper/defender in
+      soccer, setter/opposite in volleyball, guard/center in basketball).
+- [ ] Roster limits per sport enforced.
 
-**Critérios de aceite**
-- [ ] Visitante vê o elenco em modo leitura, sem ações de edição.
-- [ ] Posições oferecidas mudam conforme a modalidade da equipe.
-- [ ] Exceder o limite de elenco é bloqueado com mensagem clara.
-- [ ] Elenco vazio mostra estado vazio com CTA para o dono.
-- [ ] Teste Jest do mapa modalidade → posições e do limite.
+**Acceptance criteria**
+- [ ] A visitor sees the roster read-only, with no editing actions.
+- [ ] The positions offered change with the team's sport.
+- [ ] Exceeding the roster limit is blocked with a clear message.
+- [ ] An empty roster shows an empty state with a CTA for the owner.
+- [ ] Jest test for the sport → positions map and for the limit.
 
-**Depende de:** CONF-14
+**Depends on:** CONF-14
 <!--/issue-->
 
 <!--issue-->
-### CONF-16 · Estatísticas e ranking do clube
+### CONF-16 · Club statistics and ranking
 <!--meta labels=club-profile,P1 milestone=M5-->
 
-**Escopo**
-- [ ] Aba Estatísticas com posição no ranking geral da respectiva modalidade,
-      aproveitamento, saldo e série recente (V/E/D).
-- [ ] Destaques **maiores vitórias** e **piores derrotas**, com adversário,
-      placar e data.
-- [ ] Ranking sempre calculado dentro da modalidade — nunca cruzando esportes.
+**Scope**
+- [ ] Statistics tab with the position in the overall ranking for the sport,
+      points percentage, difference and recent form (W/D/L).
+- [ ] **Biggest wins** and **worst losses** highlights, with opponent, score and
+      date.
+- [ ] The ranking is always computed within the sport — never across sports.
 
-**Critérios de aceite**
-- [ ] Equipe de vôlei é ranqueada só contra equipes de vôlei.
-- [ ] Equipe sem confrontos disputados mostra "sem histórico", não posição 0 nem
-      divisão por zero.
-- [ ] Empates de pontuação usam critério de desempate documentado e estável.
-- [ ] Testes Jest do cálculo com fixtures: sem jogos, um jogo, empates.
+**Acceptance criteria**
+- [ ] A volleyball team is ranked only against volleyball teams.
+- [ ] A team with no matches played shows "no history", not position 0 and no
+      division by zero.
+- [ ] Ties on points use a documented, stable tiebreaker.
+- [ ] Jest tests for the calculation with fixtures: no matches, one match, ties.
 
-**Depende de:** CONF-14
+**Depends on:** CONF-14
 <!--/issue-->
 
 <!--issue-->
-### CONF-17 · Avaliações entre cartolas (reviews)
+### CONF-17 · Reviews between managers
 <!--meta labels=club-profile,P2 milestone=M5-->
 
-**Contexto.** Reputação é o que sustenta o agendamento entre desconhecidos.
+**Context.** Reputation is what makes scheduling between strangers work.
 
-**Escopo**
-- [ ] Aba Avaliações: nota média, distribuição e lista de reviews com autor,
-      nota, comentário e data.
-- [ ] Enviar avaliação, permitido apenas a quem já enfrentou a equipe e uma vez
-      por confronto.
-- [ ] Ordenação (mais recentes / melhor nota) e paginação.
-- [ ] Ação de denunciar avaliação abusiva.
+**Scope**
+- [ ] Reviews tab: average rating, distribution and a list of reviews with
+      author, rating, comment and date.
+- [ ] Submitting a review, allowed only to someone who has already faced the
+      team, and only once per match.
+- [ ] Sorting (most recent / highest rating) and pagination.
+- [ ] Action to report an abusive review.
 
-**Critérios de aceite**
-- [ ] Cartola que nunca enfrentou a equipe não consegue avaliar.
-- [ ] Segunda avaliação para o mesmo confronto é bloqueada.
-- [ ] Nenhuma avaliação → mostra "ainda sem avaliações", não nota 0.
-- [ ] O cartola não pode avaliar a própria equipe.
-- [ ] Teste Jest das regras de elegibilidade e da média.
+**Acceptance criteria**
+- [ ] A manager who never faced the team cannot review it.
+- [ ] A second review for the same match is blocked.
+- [ ] No reviews → shows "no reviews yet", not a rating of 0.
+- [ ] A manager cannot review their own team.
+- [ ] Jest test for the eligibility rules and the average.
 
-**Depende de:** CONF-16
+**Depends on:** CONF-16
 <!--/issue-->
 
 <!--issue-->
-### CONF-18 · Histórico de confrontos e agenda de partidas
+### CONF-18 · Match history and schedule
 <!--meta labels=club-profile,P1 milestone=M5-->
 
-**Escopo**
-- [ ] Aba Confrontos com **próximas partidas** (data, hora, oponente, local,
-      mando) e **histórico** (placar e resultado).
-- [ ] Filtro por período e por competição/amistoso.
-- [ ] Link para o perfil do oponente em cada linha.
-- [ ] Indicação de mando de campo (casa/fora).
+**Scope**
+- [ ] Matches tab with **upcoming matches** (date, time, opponent, venue,
+      ground) and **history** (score and result).
+- [ ] Filter by period and by competition/friendly.
+- [ ] Link to the opponent's profile on every row.
+- [ ] Home/away indication.
 
-**Critérios de aceite**
-- [ ] Partidas futuras aparecem em ordem crescente de data; histórico em ordem
-      decrescente.
-- [ ] Amistosos aceitos em `CONF-13` aparecem na agenda.
-- [ ] Nenhuma partida → estados vazios distintos para agenda e histórico.
-- [ ] Teste Jest da ordenação e da separação passado/futuro.
+**Acceptance criteria**
+- [ ] Upcoming matches are listed by ascending date; history by descending date.
+- [ ] Friendlies accepted in `CONF-13` show up on the schedule.
+- [ ] No matches → distinct empty states for schedule and history.
+- [ ] Jest test for the ordering and the past/future split.
 
-**Depende de:** CONF-14
+**Depends on:** CONF-14
 <!--/issue-->
 
-## M6 — Central de Competições
+## M6 — Competition Center
 
 <!--issue-->
-### CONF-19 · Jogos da rodada por modalidade
+### CONF-19 · Round fixtures per sport
 <!--meta labels=competitions,ui,P0 milestone=M6-->
 
-**Escopo**
-- [ ] Página `/rodada` com os confrontos da rodada atual da equipe ativa
-      (ex.: "Jogos da Rodada 23"), segmentada por esporte.
-- [ ] Navegação entre rodadas (anterior/próxima) com limites nas pontas.
-- [ ] Card de confronto: brasões, nomes, placar ou horário, local e status
-      (agendado, em andamento, encerrado).
-- [ ] Destaque do confronto da equipe ativa.
+**Scope**
+- [ ] `/round` page with the active team's current-round fixtures
+      (e.g. "Round 23 Fixtures"), segmented per sport.
+- [ ] Navigation between rounds (previous/next) with bounds at both ends.
+- [ ] Fixture card: crests, names, score or kickoff time, venue and status
+      (scheduled, live, finished).
+- [ ] The active team's own fixture highlighted.
 
-**Critérios de aceite**
-- [ ] Trocar a equipe ativa entre modalidades troca a rodada exibida.
-- [ ] Não é possível navegar antes da rodada 1 nem além da última.
-- [ ] Rodada sem jogos mostra estado vazio.
-- [ ] Teste Jest da navegação entre rodadas e da segmentação por modalidade.
+**Acceptance criteria**
+- [ ] Switching the active team between sports switches the round shown.
+- [ ] It is impossible to navigate before round 1 or past the last round.
+- [ ] A round with no fixtures shows an empty state.
+- [ ] Jest test for the round navigation and the per-sport segmentation.
 
-**Depende de:** CONF-07
+**Depends on:** CONF-07
 <!--/issue-->
 
 <!--issue-->
-### CONF-20 · Tabela de classificação
+### CONF-20 · Standings table
 <!--meta labels=competitions,P1 milestone=M6-->
 
-**Escopo**
-- [ ] Classificação da competição da equipe ativa: posição, pontos, jogos,
-      V/E/D, saldo e aproveitamento.
-- [ ] Colunas adaptadas à modalidade (sets no vôlei, cestas no basquete, gols no
-      futebol).
-- [ ] Destaque da linha da equipe ativa; tabela com scroll horizontal no mobile.
-- [ ] Critérios de desempate exibidos ao usuário.
+**Scope**
+- [ ] Standings for the active team's competition: position, points, played,
+      W/D/L, difference and points percentage.
+- [ ] Columns adapted to the sport (sets in volleyball, baskets in basketball,
+      goals in soccer).
+- [ ] The active team's row highlighted; the table scrolls horizontally on mobile.
+- [ ] Tiebreakers shown to the user.
 
-**Critérios de aceite**
-- [ ] O vôlei não exibe coluna de empate quando a modalidade não admite empate.
-- [ ] Ordenação aplica os critérios de desempate na ordem documentada.
-- [ ] A tabela não provoca scroll horizontal na página, só no próprio container.
-- [ ] Teste Jest da ordenação, incluindo empate em todos os critérios.
+**Acceptance criteria**
+- [ ] Volleyball shows no draw column, since the sport admits no draw.
+- [ ] Sorting applies the tiebreakers in the documented order.
+- [ ] The table never causes horizontal scrolling on the page, only inside its
+      own container.
+- [ ] Jest test for the ordering, including a tie on every criterion.
 
-**Depende de:** CONF-19
+**Depends on:** CONF-19
 <!--/issue-->
 
 <!--issue-->
-### CONF-21 · Resultados em tempo real
+### CONF-21 · Live scores
 <!--meta labels=competitions,P2 milestone=M6-->
 
-**Escopo**
-- [ ] Atualização automática de placar e status dos jogos em andamento
-      (polling com intervalo configurável, isolado num composable para permitir
-      troca por SSE/WebSocket).
-- [ ] Indicador visual de "ao vivo" e horário da última atualização.
-- [ ] Pausar atualização quando a aba está em background.
-- [ ] Recuperação silenciosa de falha de rede, com aviso após N tentativas.
+**Scope**
+- [ ] Automatic refresh of score and status for live matches (polling with a
+      configurable interval, isolated in a composable so it can be swapped for
+      SSE/WebSocket).
+- [ ] "Live" indicator and the time of the last update.
+- [ ] Pause the refresh while the tab is in the background.
+- [ ] Silent recovery from a network failure, warning only after N attempts.
 
-**Critérios de aceite**
-- [ ] Placar muda na tela sem recarregar a página.
-- [ ] Aba em background não dispara requisições.
-- [ ] Falha de rede não limpa o placar já exibido.
-- [ ] Teste Jest com temporizadores falsos cobrindo intervalo, pausa e retomada.
+**Acceptance criteria**
+- [ ] The score changes on screen without reloading the page.
+- [ ] A backgrounded tab fires no requests.
+- [ ] A network failure does not wipe the score already on screen.
+- [ ] Jest test with fake timers covering interval, pause and resume.
 
-**Depende de:** CONF-19
+**Depends on:** CONF-19
 <!--/issue-->
 
-## M7 — Qualidade e CI
+## M7 — Quality and CI
 
 <!--issue-->
-### CONF-22 · Pipeline de CI no GitHub Actions
+### CONF-22 · CI pipeline on GitHub Actions
 <!--meta labels=infra,test,P1 milestone=M7-->
 
-**Escopo**
-- [ ] Workflow em push e pull request: instalar com pnpm (cache), `pnpm build`,
-      `pnpm test`, `pnpm test:e2e` contra o preview.
-- [ ] Job de verificação de tipos.
-- [ ] Artefatos de falha do Cypress (screenshots e vídeos) anexados ao run.
-- [ ] Documentar no README como reproduzir o pipeline localmente.
+**Scope**
+- [ ] Workflow on push and pull request: install with pnpm (cached),
+      `pnpm build`, `pnpm test`, `pnpm test:e2e` against the preview.
+- [ ] Type-check job.
+- [ ] Cypress failure artifacts (screenshots and videos) attached to the run.
+- [ ] Document in the README how to reproduce the pipeline locally.
 
-**Critérios de aceite**
-- [ ] PR com teste quebrado falha o check.
-- [ ] O pipeline completo roda em menos de 10 minutos.
-- [ ] Cache de dependências reduz o tempo em execuções seguintes.
+**Acceptance criteria**
+- [ ] A pull request with a broken test fails the check.
+- [ ] The full pipeline runs in under 10 minutes.
+- [ ] Dependency caching shortens subsequent runs.
 
-**Depende de:** CONF-01
+**Depends on:** CONF-01
 <!--/issue-->
 
 <!--issue-->
-### CONF-23 · Suíte E2E dos fluxos críticos
+### CONF-23 · End-to-end suite for the critical flows
 <!--meta labels=test,P1 milestone=M7-->
 
-**Escopo**
-- [ ] Specs Cypress cobrindo: login → painel; criar equipe; buscar oponente com
-      filtros; enviar e aceitar desafio; consultar rodada e classificação.
-- [ ] Comandos customizados (`cy.login()`, `cy.comEquipe()`) e seed de fixtures
-      por teste.
-- [ ] Substituir o `welcome.cy.ts` quando a home deixar de ser a página de
-      boas-vindas.
+**Scope**
+- [ ] Cypress specs covering: sign in → dashboard; create a team; search for an
+      opponent with filters; send and accept a challenge; check the round and the
+      standings.
+- [ ] Custom commands (`cy.signIn()`, `cy.switchTeam()`) and per-test fixture
+      seeding.
+- [ ] Replace `welcome.cy.ts` once the home page stops being the welcome screen.
 
-**Critérios de aceite**
-- [ ] Suíte verde em execução local e no CI.
-- [ ] Nenhuma dependência de ordem entre specs.
-- [ ] Nenhum `cy.wait` com tempo fixo — só espera por estado observável.
+**Acceptance criteria**
+- [ ] The suite is green locally and on CI.
+- [ ] No spec depends on the order of the others.
+- [ ] No `cy.wait` with a fixed delay — only waits on observable state.
 
-**Depende de:** CONF-13, CONF-19
+**Depends on:** CONF-13, CONF-19
 <!--/issue-->
 
 <!--issue-->
-### CONF-24 · Acessibilidade e responsividade
+### CONF-24 · Accessibility and responsiveness
 <!--meta labels=ui,P2 milestone=M7-->
 
-**Escopo**
-- [ ] Revisar navegação por teclado e foco visível em navbar, sidenav, modais e
-      formulários.
-- [ ] Rótulos e `aria-*` em inputs, botões de ícone e badges de status.
-- [ ] Contraste mínimo AA, inclusive nos cabeçalhos que usam as cores do clube.
-- [ ] Conferir os breakpoints do Materialize em 360px, 768px e 1440px.
+**Scope**
+- [ ] Review keyboard navigation and visible focus on navbar, sidenav, modals
+      and forms.
+- [ ] Labels and `aria-*` on inputs, icon buttons and status badges.
+- [ ] Minimum AA contrast, including headers that use the club colors.
+- [ ] Check the Materialize breakpoints at 360px, 768px and 1440px.
 
-**Critérios de aceite**
-- [ ] Fluxo de login e de desafio completáveis apenas com teclado.
-- [ ] Nenhum ícone-botão sem nome acessível.
-- [ ] Nenhuma página com scroll horizontal em 360px.
-- [ ] Auditoria de acessibilidade sem violações críticas nas páginas
-      principais.
+**Acceptance criteria**
+- [ ] The sign-in and challenge flows are completable with the keyboard alone.
+- [ ] No icon button is left without an accessible name.
+- [ ] No page scrolls horizontally at 360px.
+- [ ] An accessibility audit reports no critical violations on the main pages.
 
-**Depende de:** CONF-14, CONF-19
+**Depends on:** CONF-14, CONF-19
 <!--/issue-->

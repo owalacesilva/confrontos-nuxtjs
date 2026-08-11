@@ -1,113 +1,114 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'auth' })
-useSeoMeta({ title: 'Entrar' })
+useSeoMeta({ title: 'Sign in' })
 
 const route = useRoute()
-const { login } = useAuth()
-const { avisar } = useNotificacao()
+const { signIn } = useAuth()
+const { notify } = useNotifications()
 
 const username = ref('')
-const senha = ref('')
-const erros = reactive({ username: '', senha: '' })
-const erroCredencial = ref('')
-const entrando = ref(false)
+const password = ref('')
+const errors = reactive({ username: '', password: '' })
+const credentialError = ref('')
+const signingIn = ref(false)
 
-async function submeter(): Promise<void> {
-  erros.username = username.value.trim() ? '' : 'Informe seu usuário.'
-  erros.senha = senha.value ? '' : 'Informe sua senha.'
-  erroCredencial.value = ''
-  if (erros.username || erros.senha) return
+async function submit(): Promise<void> {
+  errors.username = username.value.trim() ? '' : 'Enter your username.'
+  errors.password = password.value ? '' : 'Enter your password.'
+  credentialError.value = ''
+  if (errors.username || errors.password) return
 
-  entrando.value = true
+  signingIn.value = true
   try {
-    const resultado = await login(username.value, senha.value)
-    if (!resultado.ok) {
-      // Username permanece: só a senha é limpa.
-      erroCredencial.value = resultado.erro ?? 'Não foi possível entrar.'
-      senha.value = ''
+    const result = await signIn(username.value, password.value)
+    if (!result.ok) {
+      // The username stays: only the password is cleared.
+      credentialError.value = result.error ?? 'Could not sign in.'
+      password.value = ''
       return
     }
-    const destino =
-      typeof route.query.redirecionar === 'string' ? route.query.redirecionar : '/painel'
-    await navigateTo(destino, { replace: true })
+    const destination = typeof route.query.redirect === 'string' ? route.query.redirect : '/dashboard'
+    await navigateTo(destination, { replace: true })
   } finally {
-    entrando.value = false
+    signingIn.value = false
   }
 }
 
-function recuperarSenha(): void {
-  avisar('Recuperação de senha ainda não disponível nesta versão.', 'info')
+function recoverPassword(): void {
+  notify('Password recovery is not available in this version yet.', 'info')
 }
 </script>
 
 <template>
-  <div class="cartao-login">
+  <div class="login-card">
     <div class="card">
       <div class="card-content">
-        <h1 class="marca">
+        <h1 class="brand">
           <i class="material-icons" aria-hidden="true">emoji_events</i>
           Confrontos
         </h1>
-        <p class="grey-text subtitulo">
-          Gerencie suas equipes de futebol, vôlei e basquete e desafie times da sua região.
+        <p class="grey-text subtitle">
+          Manage your soccer, volleyball and basketball teams and challenge clubs in your area.
         </p>
 
-        <form novalidate @submit.prevent="submeter">
-          <div class="campo">
-            <label class="campo-rotulo" for="login-username">Usuário</label>
+        <form novalidate @submit.prevent="submit">
+          <div class="field">
+            <label class="field-label" for="login-username">Username</label>
             <input
               id="login-username"
               v-model="username"
-              data-cy="login-usuario"
+              data-cy="login-username"
               type="text"
               class="browser-default"
               autocomplete="username"
-              :aria-invalid="!!erros.username"
-              :aria-describedby="erros.username ? 'erro-username' : undefined"
+              :aria-invalid="!!errors.username"
+              :aria-describedby="errors.username ? 'error-username' : undefined"
             >
-            <span v-if="erros.username" id="erro-username" class="erro-campo">{{ erros.username }}</span>
+            <span v-if="errors.username" id="error-username" class="field-error">{{ errors.username }}</span>
           </div>
 
-          <div class="campo">
-            <label class="campo-rotulo" for="login-senha">Senha</label>
+          <div class="field">
+            <label class="field-label" for="login-password">Password</label>
             <input
-              id="login-senha"
-              v-model="senha"
-              data-cy="login-senha"
+              id="login-password"
+              v-model="password"
+              data-cy="login-password"
               type="password"
               class="browser-default"
               autocomplete="current-password"
-              :aria-invalid="!!erros.senha"
-              :aria-describedby="erros.senha ? 'erro-senha' : undefined"
+              :aria-invalid="!!errors.password"
+              :aria-describedby="errors.password ? 'error-password' : undefined"
             >
-            <span v-if="erros.senha" id="erro-senha" class="erro-campo">{{ erros.senha }}</span>
+            <span v-if="errors.password" id="error-password" class="field-error">{{ errors.password }}</span>
           </div>
 
-          <div v-if="erroCredencial" class="aviso-caixa erro" role="alert" data-cy="login-erro">{{ erroCredencial }}</div>
+          <div v-if="credentialError" class="callout error" role="alert" data-cy="login-error">
+            {{ credentialError }}
+          </div>
 
           <button
             type="submit"
-            data-cy="login-enviar"
-            class="btn btn-large entrar"
-            :class="{ desabilitado: entrando }"
-            :disabled="entrando"
+            data-cy="login-submit"
+            class="btn btn-large submit"
+            :class="{ 'is-disabled': signingIn }"
+            :disabled="signingIn"
           >
-            <span v-if="entrando">Entrando…</span>
-            <span v-else>Entrar</span>
+            <span v-if="signingIn">Signing in…</span>
+            <span v-else>Sign in</span>
           </button>
 
-          <button type="button" class="btn-flat bloco" @click="recuperarSenha">
-            Esqueci minha senha
+          <button type="button" class="btn-flat block" @click="recoverPassword">
+            Forgot my password
           </button>
         </form>
 
-        <!-- Sem backend: as credenciais das fixtures ficam à vista de propósito. -->
-        <div class="aviso-caixa demo">
-          <strong>Acesso de demonstração</strong>
+        <!-- No backend: the fixture credentials are in plain sight on purpose. -->
+        <div class="callout demo">
+          <strong>Demo access</strong>
           <p>
-            Usuários <code>walace</code> (3 equipes), <code>bruno</code>, <code>carla</code>,
-            <code>diego</code>, <code>ana</code> e <code>novato</code> (sem equipes).
-            Senha para todos: <code>confrontos</code>.
+            Users <code>walace</code> (3 teams), <code>bruno</code>, <code>carla</code>,
+            <code>diego</code>, <code>ana</code> and <code>rookie</code> (no teams).
+            Password for all of them: <code>confrontos</code>.
           </p>
         </div>
       </div>
@@ -116,50 +117,50 @@ function recuperarSenha(): void {
 </template>
 
 <style scoped>
-.cartao-login {
+.login-card {
   width: 100%;
   max-width: 440px;
 }
 
-.marca {
+.brand {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 1.7rem;
   font-weight: 700;
-  color: var(--cor-primaria);
+  color: var(--primary);
   margin: 0;
 }
 
-.marca .material-icons {
+.brand .material-icons {
   font-size: 32px;
-  color: var(--cor-acento);
+  color: var(--accent);
 }
 
-.subtitulo {
+.subtitle {
   margin: 6px 0 20px;
   font-size: 0.92rem;
 }
 
-.campo {
+.field {
   margin-bottom: 16px;
 }
 
-.campo input {
+.field input {
   width: 100%;
   height: 44px;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-pequeno);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   padding: 0 12px;
-  background: var(--superficie);
+  background: var(--surface);
 }
 
-.entrar {
+.submit {
   width: 100%;
   margin-top: 4px;
 }
 
-.bloco {
+.block {
   display: block;
   width: 100%;
   margin-top: 8px;

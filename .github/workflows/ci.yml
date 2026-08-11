@@ -10,8 +10,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  qualidade:
-    name: Tipos, testes e build
+  quality:
+    name: Types, tests and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,19 +25,19 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Verificação de tipos
+      - name: Type check
         run: pnpm typecheck
 
-      - name: Testes unitários
+      - name: Unit tests
         run: pnpm test
 
-      - name: Build de produção
+      - name: Production build
         run: pnpm build
 
   e2e:
-    name: Testes de ponta a ponta
+    name: End-to-end tests
     runs-on: ubuntu-latest
-    needs: qualidade
+    needs: quality
     steps:
       - uses: actions/checkout@v4
 
@@ -50,7 +50,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # A action sobe o preview, espera a porta responder e roda as specs.
+      # The action starts the preview, waits for the port and runs the specs.
       - uses: cypress-io/github-action@v6
         with:
           install: false
@@ -61,11 +61,11 @@ jobs:
         env:
           CYPRESS_BASE_URL: http://localhost:3000
 
-      - name: Anexar evidências de falha
+      - name: Attach failure evidence
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: cypress-falhas
+          name: cypress-failures
           path: |
             cypress/screenshots
             cypress/videos

@@ -1,33 +1,33 @@
 /**
- * Tipos dos componentes JS do Materialize que o app usa.
+ * Types for the Materialize JS components this app uses.
  *
- * O pacote publica `dist/js/materialize.d.ts`, mas o mapa de `exports` do
- * package.json não expõe esse caminho, então o TypeScript não alcança as
- * tipagens oficiais. Em vez de silenciar com `any`, declaramos aqui exatamente
- * a superfície que consumimos — se um dia o pacote corrigir o `exports`, este
- * arquivo pode ser apagado.
+ * The package ships `dist/js/materialize.d.ts`, but the `exports` map in its
+ * package.json does not expose that path, so TypeScript cannot reach the
+ * official typings. Instead of silencing it with `any`, we declare exactly the
+ * surface we consume here — if the package ever fixes its `exports`, this file
+ * can be deleted.
  */
 declare module '@materializecss/materialize' {
-  interface InstanciaMaterialize {
+  interface MaterializeInstance {
     destroy(): void
   }
 
-  interface OpcoesSidenav {
+  interface SidenavOptions {
     edge?: 'left' | 'right'
     draggable?: boolean
     onOpenStart?: () => void
     onCloseEnd?: () => void
   }
 
-  export class Sidenav implements InstanciaMaterialize {
-    static init(el: HTMLElement, options?: Partial<OpcoesSidenav>): Sidenav
+  export class Sidenav implements MaterializeInstance {
+    static init(el: HTMLElement, options?: Partial<SidenavOptions>): Sidenav
     isOpen: boolean
     open(): void
     close(): void
     destroy(): void
   }
 
-  interface OpcoesDropdown {
+  interface DropdownOptions {
     alignment?: 'left' | 'right'
     constrainWidth?: boolean
     coverTrigger?: boolean
@@ -35,8 +35,8 @@ declare module '@materializecss/materialize' {
     hover?: boolean
   }
 
-  export class Dropdown implements InstanciaMaterialize {
-    static init(el: HTMLElement, options?: Partial<OpcoesDropdown>): Dropdown
+  export class Dropdown implements MaterializeInstance {
+    static init(el: HTMLElement, options?: Partial<DropdownOptions>): Dropdown
     isOpen: boolean
     open(): void
     close(): void
@@ -44,7 +44,7 @@ declare module '@materializecss/materialize' {
     destroy(): void
   }
 
-  interface OpcoesModal {
+  interface ModalOptions {
     dismissible?: boolean
     opacity?: number
     inDuration?: number
@@ -55,42 +55,42 @@ declare module '@materializecss/materialize' {
     onCloseEnd?: () => void
   }
 
-  export class Modal implements InstanciaMaterialize {
-    static init(el: HTMLElement, options?: Partial<OpcoesModal>): Modal
+  export class Modal implements MaterializeInstance {
+    static init(el: HTMLElement, options?: Partial<ModalOptions>): Modal
     isOpen: boolean
     open(): void
     close(): void
     destroy(): void
   }
 
-  interface OpcoesTabs {
+  interface TabsOptions {
     duration?: number
     swipeable?: boolean
     onShow?: (el: HTMLElement) => void
   }
 
-  export class Tabs implements InstanciaMaterialize {
-    static init(el: HTMLElement, options?: Partial<OpcoesTabs>): Tabs
+  export class Tabs implements MaterializeInstance {
+    static init(el: HTMLElement, options?: Partial<TabsOptions>): Tabs
     select(id: string): void
     updateTabIndicator(): void
     destroy(): void
   }
 
-  interface OpcoesTooltip {
+  interface TooltipOptions {
     position?: 'top' | 'right' | 'bottom' | 'left'
     enterDelay?: number
     exitDelay?: number
     html?: string
   }
 
-  export class Tooltip implements InstanciaMaterialize {
-    static init(el: HTMLElement, options?: Partial<OpcoesTooltip>): Tooltip
+  export class Tooltip implements MaterializeInstance {
+    static init(el: HTMLElement, options?: Partial<TooltipOptions>): Tooltip
     open(): void
     close(): void
     destroy(): void
   }
 
-  interface OpcoesToast {
+  interface ToastOptions {
     text: string
     displayLength?: number
     inDuration?: number
@@ -100,7 +100,7 @@ declare module '@materializecss/materialize' {
   }
 
   export class Toast {
-    constructor(options: Partial<OpcoesToast>)
+    constructor(options: Partial<ToastOptions>)
     static dismissAll(): void
     dismiss(): void
   }
